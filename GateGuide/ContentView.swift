@@ -6,19 +6,28 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var profiles: [ServiceDogProfile]
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            if let profile = profiles.first {
+                ServiceDogFormView(profile: profile)
+            } else {
+                ProgressView()
+                    .onAppear {
+                        // Create the single saved profile the first time the app launches.
+                        modelContext.insert(ServiceDogProfile())
+                    }
+            }
         }
-        .padding()
     }
 }
 
 #Preview {
     ContentView()
+        .modelContainer(for: ServiceDogProfile.self, inMemory: true)
 }

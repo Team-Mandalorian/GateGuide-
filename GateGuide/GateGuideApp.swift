@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct GateGuideApp: App {
@@ -13,5 +14,6 @@ struct GateGuideApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: ServiceDogProfile.self)
     }
 }
