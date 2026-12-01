@@ -12,8 +12,6 @@
   },
   "files": [
     { "kind": "folder", "path": "GateGuide", "target-membership": [ "GateGuide" ] },
-    { "kind": "folder", "path": "GateGuideTests", "target-membership": [ "GateGuideTests" ] },
-    { "kind": "folder", "path": "GateGuideUITests", "target-membership": [ "GateGuideUITests" ] },
     {
       "kind": "group",
       "name": "Products",
