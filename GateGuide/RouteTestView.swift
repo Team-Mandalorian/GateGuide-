@@ -1,13 +1,13 @@
 // RouteTestView.swift
-// A separate test screen for the routing: pick two gates, tap the button, read the steps.
+// A separate test screen for the routing: directions start from your current location
+// (or a default walkway point when there is none); pick a destination gate, tap the
+// button, read the steps.
 // It does not touch ContentView, so nothing you have already built is replaced.
 //
 // It needs these in the project (target ticked):
-//   DTWModels.swift, DTWRouter.swift, dtw_concourse_A.json
+//   DTWModels.swift, DTWRouter.swift, LocationProvider.swift, dtw_concourse_A.json
 //
 // Only the gates that connect to the walkway network in the data are listed.
-// I could not compile this here (no Swift on my side), so expect to fix a small
-// error or two on the first build.
 
 import SwiftUI
 
@@ -19,19 +19,34 @@ struct RouteTestView: View {
         "A65", "A67", "A69", "A70", "A71", "A72", "A74", "A76", "A78"
     ]
 
+    // Used when Location Services has no location, or the location is not
+    // near a walkway in concourse A (for example when testing away from DTW).
+    private let defaultStart = Coordinate(latitude: 42.2083379, longitude: -83.3583425)
+
+    @State private var location = LocationProvider()
     @State private var concourse: ConcourseMap?
     @State private var router: Router?
-    @State private var from = "A15"
     @State private var to = "A6"
     @State private var route: Route?
     @State private var message = ""
+    @State private var note = ""
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Route") {
-                    Picker("From gate", selection: $from) {
-                        ForEach(routableGates, id: \.self) { Text("Gate \($0)").tag($0) }
+                    LabeledContent("From") {
+                        VStack(alignment: .trailing) {
+                            Text(location.coordinate == nil ? "Default start" : "Your location")
+                            Text(coordinateText(location.coordinate ?? defaultStart))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    if !location.status.isEmpty {
+                        Text(location.status)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
                     Picker("To gate", selection: $to) {
                         ForEach(routableGates, id: \.self) { Text("Gate \($0)").tag($0) }
@@ -45,6 +60,11 @@ struct RouteTestView: View {
 
                 if let route {
                     Section("About \(Int(route.totalFeet.rounded())) feet, \(route.steps.count) steps") {
+                        if !note.isEmpty {
+                            Text(note)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
                         ForEach(Array(route.steps.enumerated()), id: \.offset) { index, step in
                             Text("\(index + 1). \(step.text)")
                         }
@@ -54,6 +74,16 @@ struct RouteTestView: View {
             .navigationTitle("DTW concourse A")
         }
         .task { load() }
+        .task { await location.start() }
+    }
+
+    private func coordinateText(_ c: Coordinate) -> String {
+        String(format: "%.7f, %.7f", c.latitude, c.longitude)
+    }
+
+    private func startPoint(at coordinate: Coordinate) -> IndoorPoint {
+        IndoorPoint(id: "start/current", kind: .other, name: "Your location",
+                    coordinate: coordinate)
     }
 
     private func load() {
@@ -74,21 +104,27 @@ struct RouteTestView: View {
     private func findRoute() {
         route = nil
         message = ""
+        note = ""
         guard let concourse, let router else {
             message = "The data is not loaded."
             return
         }
-        guard from != to else {
-            message = "Pick two different gates."
-            return
-        }
-        guard let start = concourse.points.first(where: { $0.kind == .gate && $0.name == from }),
-              let end = concourse.points.first(where: { $0.kind == .gate && $0.name == to }) else {
-            message = "One of the gates is not in the data."
+        guard let end = concourse.points.first(where: { $0.kind == .gate && $0.name == to }) else {
+            message = "Gate \(to) is not in the data."
             return
         }
         do {
-            route = try router.route(from: start.id, to: end.id)
+            if let current = location.coordinate {
+                do {
+                    route = try router.route(from: startPoint(at: current), to: end.id)
+                } catch RoutingError.notOnWalkway(_, let feet) {
+                    // Too far from concourse A to route; use the default start instead.
+                    route = try router.route(from: startPoint(at: defaultStart), to: end.id)
+                    note = "You are \(Int(feet)) feet from the nearest walkway, so the default start was used."
+                }
+            } else {
+                route = try router.route(from: startPoint(at: defaultStart), to: end.id)
+            }
         } catch {
             message = error.localizedDescription
         }
