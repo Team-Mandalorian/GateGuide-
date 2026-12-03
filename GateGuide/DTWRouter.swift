@@ -304,7 +304,7 @@ struct Router {
         steps.append(RouteStep(kind: .arrive, text: arrivalText(points: points, cum: cum, end: end),
                                distanceFeet: 0, coordinate: points[points.count - 1]))
 
-        return Route(from: start.id, to: end.id, totalFeet: total, steps: steps)
+        return Route(from: start.id, to: end.id, totalFeet: total, steps: steps, path: points)
     }
 
     /// Finds the bends in the path: compares the direction over the last
