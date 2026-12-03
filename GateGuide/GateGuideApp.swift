@@ -14,6 +14,6 @@ struct GateGuideApp: App {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(for: ServiceDogProfile.self)
+        .modelContainer(for: [ServiceDogProfile.self, TravelDocument.self])
     }
 }
