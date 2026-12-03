@@ -118,4 +118,5 @@ struct Route: Identifiable, Codable, Hashable {
     var to: FeatureID            // IndoorPoint id where it ends
     var totalFeet: Double
     var steps: [RouteStep]
+    var path: [Coordinate] = []  // the walked line, start to end, for drawing on a map
 }
