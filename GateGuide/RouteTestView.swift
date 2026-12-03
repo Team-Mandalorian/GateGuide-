@@ -24,6 +24,7 @@ struct RouteTestView: View {
     private let defaultStart = Coordinate(latitude: 42.2083379, longitude: -83.3583425)
 
     @State private var location = LocationProvider()
+    @State private var compass = HeadingProvider()
     @State private var concourse: ConcourseMap?
     @State private var router: Router?
     @State private var to = "A6"
@@ -48,6 +49,9 @@ struct RouteTestView: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
+                    Text(compass.status)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                     Picker("To gate", selection: $to) {
                         ForEach(routableGates, id: \.self) { Text("Gate \($0)").tag($0) }
                     }
@@ -75,6 +79,8 @@ struct RouteTestView: View {
         }
         .task { load() }
         .task { await location.start() }
+        .onAppear { compass.start() }
+        .onDisappear { compass.stop() }
     }
 
     private func coordinateText(_ c: Coordinate) -> String {
@@ -113,12 +119,18 @@ struct RouteTestView: View {
             message = "Gate \(to) is not in the data."
             return
         }
+        // Only a trustworthy compass reading is passed on; without one the first
+        // step names a gate to walk toward instead of saying left or right.
+        let heading = compass.reliableHeading
         do {
             if let current = location.coordinate {
                 do {
-                    route = try router.route(from: startPoint(at: current), to: end.id)
+                    route = try router.route(from: startPoint(at: current), to: end.id,
+                                             heading: heading)
                 } catch RoutingError.notOnWalkway(_, let feet) {
                     // Too far from concourse A to route; use the default start instead.
+                    // The compass says nothing about which way someone faces at a place
+                    // they are not, so it is not used here.
                     route = try router.route(from: startPoint(at: defaultStart), to: end.id)
                     note = "You are \(Int(feet)) feet from the nearest walkway, so the default start was used."
                 }

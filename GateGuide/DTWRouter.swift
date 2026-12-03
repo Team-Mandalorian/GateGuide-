@@ -35,6 +35,10 @@ struct RoutingOptions {
     var passFeet = 40.0              // places this close to the path are "passed"
     var landmarkKinds: Set<PointKind> = []   // kinds of place to mention along the way; empty = none
     var movingWalkwayPenalty = 1.0   // 1 = no penalty; 3 = counts as three times as long
+    var directionFeet = 250.0        // how far along the route its overall direction is measured
+    var gateDirectionFeet = 300.0    // farthest gate the first step may name
+    var gateDirectionDegrees = 60.0  // ...and how far off the route's direction it may be
+    var gateMinAheadFeet = 40.0      // ...and how far ahead it must be (not the gate beside you)
 }
 
 enum RoutingError: Error, LocalizedError {
@@ -189,8 +193,17 @@ struct Router {
 
     func route(from startID: FeatureID, to endID: FeatureID) throws -> Route {
         guard let start = pointsByID[startID] else { throw RoutingError.unknownPoint(startID) }
+        return try route(from: start, to: endID)
+    }
+
+    /// Routes from a place that does not have to be in the map, such as the
+    /// person's current location.
+    /// `heading` is the way the person faces, in degrees clockwise from north. When it
+    /// is given, the first step says which way to turn; otherwise it names a gate
+    /// to walk toward.
+    func route(from start: IndoorPoint, to endID: FeatureID, heading: Double? = nil) throws -> Route {
         guard let end = pointsByID[endID] else { throw RoutingError.unknownPoint(endID) }
-        guard startID != endID else { throw RoutingError.sameStartAndEnd }
+        guard start.id != endID else { throw RoutingError.sameStartAndEnd }
         guard !edges.isEmpty else { throw RoutingError.noWalkways }
 
         let startNode = try snap(start)
@@ -199,7 +212,7 @@ struct Router {
             throw RoutingError.notConnected(from: start.title, to: end.title)
         }
         let points = ids.compactMap { coordinates[$0] }
-        return makeRoute(points: points, start: start, end: end)
+        return makeRoute(points: points, start: start, end: end, heading: heading)
     }
 
     // MARK: Snapping and search
@@ -246,7 +259,8 @@ struct Router {
 
     // MARK: Turning a path into steps
 
-    private func makeRoute(points: [Coordinate], start: IndoorPoint, end: IndoorPoint) -> Route {
+    private func makeRoute(points: [Coordinate], start: IndoorPoint, end: IndoorPoint,
+                           heading: Double?) -> Route {
         // Distance along the path at every point.
         var cum = [0.0]
         if points.count > 1 {
@@ -271,7 +285,10 @@ struct Router {
                 let here = landmarks.filter {
                     $0.feet >= cum[from] && (isLast ? $0.feet <= cum[to] : $0.feet < cum[to])
                 }
-                var text = "Walk about \(roundedFeet(length)) feet"
+                var text = s == 0
+                    ? startText(points: points, cum: cum, upTo: to, length: length,
+                                heading: heading, excluding: start.id)
+                    : "Walk about \(roundedFeet(length)) feet"
                 let passed = phrases(for: here)
                 if !passed.isEmpty { text += ", passing " + passed.joined(separator: ", ") }
                 text += "."
@@ -424,6 +441,83 @@ struct Router {
 
     private func roundedFeet(_ feet: Double) -> Int {
         max(10, Int((feet / 10).rounded()) * 10)
+    }
+
+    /// The first step, which has to say which way to go before there is any path behind.
+    /// With a heading:    "Turn left and walk about 120 feet toward gate A38".
+    /// Without a heading: "Walk about 120 feet toward gate A38".
+    /// The gate is the nearest one in the direction the route heads overall, so a start
+    /// between A38 and A40 says A38 for routes one way and A40 for routes the other way.
+    private func startText(points: [Coordinate], cum: [Double], upTo end: Int, length: Double,
+                           heading: Double?, excluding startID: FeatureID) -> String {
+        let feet = roundedFeet(length)
+
+        // Overall direction of the route, measured over about `directionFeet`. A short
+        // first stretch (such as a connector across the concourse) does not decide it.
+        var k = 1
+        while k < points.count - 1 && cum[k] < options.directionFeet { k += 1 }
+        let routeDirection = vector(from: points[0], to: points[k])
+
+        let gate = nearestGate(from: points[0], along: routeDirection, excluding: startID)
+        let toward = gate.map { " toward \(nouns(for: $0).one)" } ?? ""
+
+        if let heading {
+            // Turn to face the gate when there is one, otherwise the first stretch.
+            var j = 1
+            while j < end && cum[j] < options.windowFeet { j += 1 }
+            let face = gate.map { vector(from: points[0], to: $0.coordinate) }
+                ?? vector(from: points[0], to: points[j])
+            if face.length > 0.5 {
+                // Positive = clockwise (to the right) of where the person faces.
+                let relative = signedDegrees(bearing(of: face) - heading)
+                return "\(orientationText(relative)) and walk about \(feet) feet\(toward)"
+            }
+        }
+        return "Walk about \(feet) feet\(toward)"
+    }
+
+    /// The next numbered gate ahead in `direction`: within `gateDirectionFeet`, within
+    /// `gateDirectionDegrees` of the direction, and at least `gateMinAheadFeet` ahead
+    /// (so the gate you are standing beside is not named). Nil if there is none.
+    private func nearestGate(from origin: Coordinate, along direction: Vec,
+                             excluding startID: FeatureID) -> IndoorPoint? {
+        guard direction.length > 0.5 else { return nil }
+        let routeBearing = bearing(of: direction)
+        var best: (gate: IndoorPoint, ahead: Double)?
+        for gate in map.points where gate.kind == .gate && !gate.name.isEmpty && gate.id != startID {
+            let offset = vector(from: origin, to: gate.coordinate)
+            let ahead = offset.dot(direction) / direction.length
+            guard ahead >= options.gateMinAheadFeet, offset.length <= options.gateDirectionFeet,
+                  abs(signedDegrees(bearing(of: offset) - routeBearing)) <= options.gateDirectionDegrees
+            else { continue }
+            if ahead < (best?.ahead ?? .infinity) { best = (gate, ahead) }
+        }
+        return best?.gate
+    }
+
+    /// Degrees clockwise from north, 0..<360.
+    private func bearing(of v: Vec) -> Double {
+        let degrees = atan2(v.x, v.y) * 180 / .pi
+        return degrees < 0 ? degrees + 360 : degrees
+    }
+
+    /// An angle folded into -180...180.
+    private func signedDegrees(_ degrees: Double) -> Double {
+        var d = degrees.truncatingRemainder(dividingBy: 360)
+        if d > 180 { d -= 360 }
+        if d < -180 { d += 360 }
+        return d
+    }
+
+    /// How to turn to face the path, from where the person faces now.
+    /// `degrees` is positive to the right.
+    private func orientationText(_ degrees: Double) -> String {
+        let side = degrees > 0 ? "right" : "left"
+        let size = abs(degrees)
+        if size < options.turnDegrees { return "Go straight ahead" }
+        if size < 60 { return "Bear \(side)" }
+        if size <= 135 { return "Turn \(side)" }
+        return "Turn around"
     }
 
     private func turnText(_ degrees: Double) -> String {
