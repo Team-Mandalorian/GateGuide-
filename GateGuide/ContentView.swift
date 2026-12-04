@@ -17,7 +17,7 @@ enum GateGuideTab: Hashable {
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [ServiceDogProfile]
-    @State private var selectedTab: GateGuideTab = .documents
+    @State private var selectedTab: GateGuideTab = .navigate
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -31,22 +31,31 @@ struct ContentView: View {
                     if let profile = profiles.first {
                         ServiceDogFormView(profile: profile)
                     } else {
-                        ProgressView()
-                            .onAppear {
-                                modelContext.insert(ServiceDogProfile())
+                        ProgressView("Setting up profile…")
+                            .task {
+                                ensureDefaultProfile()
                             }
                     }
                 }
             }
 
             Tab("Documents", systemImage: "doc.text.fill", value: .documents) {
-                NavigationStack {
-                    DocumentsView()
-                }
+                // DocumentsView manages its own NavigationStack(path:)
+                DocumentsView()
             }
         }
         .tint(GateGuideTheme.forestPrimary)
         .tabBarMinimizeBehavior(.onScrollDown)
+        .task {
+            ensureDefaultProfile()
+        }
+    }
+
+    @MainActor
+    private func ensureDefaultProfile() {
+        guard profiles.isEmpty else { return }
+        modelContext.insert(ServiceDogProfile())
+        try? modelContext.save()
     }
 }
 

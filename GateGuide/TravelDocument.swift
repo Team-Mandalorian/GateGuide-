@@ -9,32 +9,201 @@ import Foundation
 import SwiftData
 import UniformTypeIdentifiers
 import UIKit
+import SwiftUI
+
+enum DocumentCategory: String, CaseIterable, Codable, Identifiable {
+    case dotForm    = "DOT Form"
+    case vetRecord  = "Vet Records"
+    case tripNote   = "Trip Notes"
+    case uploaded   = "Files"
+
+    var id: String { rawValue }
+
+    var symbolName: String {
+        switch self {
+        case .dotForm:   return "checkmark.seal.text.page"
+        case .vetRecord: return "cross.case"
+        case .tripNote:  return "note.text"
+        case .uploaded:  return "doc.text"
+        }
+    }
+}
+
+// MARK: - Editable Form & Note Payloads
+
+struct DOTFormPayload: Codable {
+    var handlerFullName: String
+    var handlerPhone: String
+    var handlerEmail: String
+    var attestDisabilityRequired: Bool
+
+    var animalName: String
+    var animalDescription: String
+    var attestHealthAndRabies: Bool
+    var rabiesExpirationDate: Date
+    var veterinarianName: String
+    var veterinarianPhone: String
+
+    var attestTaskTrained: Bool
+    var taskTrainerOrOrg: String
+    var taskTrainerPhone: String
+
+    var attestBehaviorTrained: Bool
+    var sameAsTaskTrainer: Bool
+    var behaviorTrainerOrOrg: String
+    var behaviorTrainerPhone: String
+    var understandControlRules: Bool
+    var attestNoAggressiveBehavior: Bool
+    var aggressiveBehaviorExplanation: String
+
+    var attestOtherAssurances: Bool
+    var signatureDate: Date
+
+    /// Stored as [[[Double]]] ([stroke][point][x, y]) for clean Codable persistence
+    var signatureStrokePoints: [[[Double]]]
+
+    init(
+        handlerFullName: String,
+        handlerPhone: String,
+        handlerEmail: String,
+        attestDisabilityRequired: Bool,
+        animalName: String,
+        animalDescription: String,
+        attestHealthAndRabies: Bool,
+        rabiesExpirationDate: Date,
+        veterinarianName: String,
+        veterinarianPhone: String,
+        attestTaskTrained: Bool,
+        taskTrainerOrOrg: String,
+        taskTrainerPhone: String,
+        attestBehaviorTrained: Bool,
+        sameAsTaskTrainer: Bool,
+        behaviorTrainerOrOrg: String,
+        behaviorTrainerPhone: String,
+        understandControlRules: Bool,
+        attestNoAggressiveBehavior: Bool,
+        aggressiveBehaviorExplanation: String,
+        attestOtherAssurances: Bool,
+        signatureDate: Date = .now,
+        signatureStrokePoints: [[[Double]]]
+    ) {
+        self.handlerFullName = handlerFullName
+        self.handlerPhone = handlerPhone
+        self.handlerEmail = handlerEmail
+        self.attestDisabilityRequired = attestDisabilityRequired
+        self.animalName = animalName
+        self.animalDescription = animalDescription
+        self.attestHealthAndRabies = attestHealthAndRabies
+        self.rabiesExpirationDate = rabiesExpirationDate
+        self.veterinarianName = veterinarianName
+        self.veterinarianPhone = veterinarianPhone
+        self.attestTaskTrained = attestTaskTrained
+        self.taskTrainerOrOrg = taskTrainerOrOrg
+        self.taskTrainerPhone = taskTrainerPhone
+        self.attestBehaviorTrained = attestBehaviorTrained
+        self.sameAsTaskTrainer = sameAsTaskTrainer
+        self.behaviorTrainerOrOrg = behaviorTrainerOrOrg
+        self.behaviorTrainerPhone = behaviorTrainerPhone
+        self.understandControlRules = understandControlRules
+        self.attestNoAggressiveBehavior = attestNoAggressiveBehavior
+        self.aggressiveBehaviorExplanation = aggressiveBehaviorExplanation
+        self.attestOtherAssurances = attestOtherAssurances
+        self.signatureDate = signatureDate
+        self.signatureStrokePoints = signatureStrokePoints
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        handlerFullName = try c.decode(String.self, forKey: .handlerFullName)
+        handlerPhone = try c.decode(String.self, forKey: .handlerPhone)
+        handlerEmail = try c.decode(String.self, forKey: .handlerEmail)
+        attestDisabilityRequired = try c.decode(Bool.self, forKey: .attestDisabilityRequired)
+        animalName = try c.decode(String.self, forKey: .animalName)
+        animalDescription = try c.decode(String.self, forKey: .animalDescription)
+        attestHealthAndRabies = try c.decode(Bool.self, forKey: .attestHealthAndRabies)
+        rabiesExpirationDate = try c.decode(Date.self, forKey: .rabiesExpirationDate)
+        veterinarianName = try c.decode(String.self, forKey: .veterinarianName)
+        veterinarianPhone = try c.decode(String.self, forKey: .veterinarianPhone)
+        attestTaskTrained = try c.decode(Bool.self, forKey: .attestTaskTrained)
+        taskTrainerOrOrg = try c.decode(String.self, forKey: .taskTrainerOrOrg)
+        taskTrainerPhone = try c.decode(String.self, forKey: .taskTrainerPhone)
+        attestBehaviorTrained = try c.decode(Bool.self, forKey: .attestBehaviorTrained)
+        sameAsTaskTrainer = try c.decode(Bool.self, forKey: .sameAsTaskTrainer)
+        behaviorTrainerOrOrg = try c.decode(String.self, forKey: .behaviorTrainerOrOrg)
+        behaviorTrainerPhone = try c.decode(String.self, forKey: .behaviorTrainerPhone)
+        understandControlRules = try c.decode(Bool.self, forKey: .understandControlRules)
+        attestNoAggressiveBehavior = try c.decode(Bool.self, forKey: .attestNoAggressiveBehavior)
+        aggressiveBehaviorExplanation = try c.decode(String.self, forKey: .aggressiveBehaviorExplanation)
+        attestOtherAssurances = try c.decode(Bool.self, forKey: .attestOtherAssurances)
+        signatureDate = try c.decodeIfPresent(Date.self, forKey: .signatureDate) ?? .now
+        signatureStrokePoints = try c.decode([[[Double]]].self, forKey: .signatureStrokePoints)
+    }
+
+    var cgPointStrokes: [[CGPoint]] {
+        signatureStrokePoints.map { stroke in
+            stroke.compactMap { pair in
+                guard pair.count == 2 else { return nil }
+                return CGPoint(x: pair[0], y: pair[1])
+            }
+        }
+    }
+
+    static func encodeStrokes(_ strokes: [[CGPoint]]) -> [[[Double]]] {
+        strokes.map { stroke in
+            stroke.map { [Double($0.x), Double($0.y)] }
+        }
+    }
+}
+
+struct TripNotePayload: Codable {
+    var title: String
+    var body: String
+}
+
+// MARK: - SwiftData Model
 
 @Model
 final class TravelDocument {
     var id: UUID
     var title: String
     var fileName: String
+    var categoryRawValue: String
     var utTypeIdentifier: String
     var createdAt: Date
+    var updatedAt: Date
 
-    /// Stored outside the SQLite database file so large PDFs and scans stay fast.
     @Attribute(.externalStorage) var fileData: Data
+    @Attribute(.externalStorage) var structuredPayload: Data?
 
     init(
         id: UUID = UUID(),
         title: String,
         fileName: String,
+        category: DocumentCategory = .uploaded,
         utTypeIdentifier: String,
         createdAt: Date = .now,
-        fileData: Data
+        updatedAt: Date = .now,
+        fileData: Data,
+        structuredPayload: Data? = nil
     ) {
         self.id = id
         self.title = title
         self.fileName = fileName
+        self.categoryRawValue = category.rawValue
         self.utTypeIdentifier = utTypeIdentifier
         self.createdAt = createdAt
+        self.updatedAt = updatedAt
         self.fileData = fileData
+        self.structuredPayload = structuredPayload
+    }
+
+    var category: DocumentCategory {
+        get { DocumentCategory(rawValue: categoryRawValue) ?? .uploaded }
+        set { categoryRawValue = newValue.rawValue }
+    }
+
+    var isEditable: Bool {
+        structuredPayload != nil && (category == .dotForm || category == .tripNote)
     }
 
     var utType: UTType {
@@ -45,23 +214,10 @@ final class TravelDocument {
         utType.conforms(to: .pdf)
     }
 
-    var isImage: Bool {
-        utType.conforms(to: .image)
-    }
-
     var symbolName: String {
-        if isPDF { return "doc.text" }
-        if isImage { return "doc.richtext" }
-        return "doc"
+        category.symbolName
     }
 
-    var kindLabel: String {
-        if isPDF { return "PDF" }
-        if isImage { return "Image" }
-        return "Document"
-    }
-
-    /// Safe filename for writing temporary QuickLook preview files.
     var sanitizedFileName: String {
         let base = fileName.isEmpty ? title : fileName
         let cleaned = base.replacingOccurrences(of: "/", with: "-")
@@ -72,155 +228,38 @@ final class TravelDocument {
         return cleaned
     }
 
-    /// Writes binary data to a temporary URL for QuickLook and ShareLink.
     func writeTemporaryPreviewURL() throws -> URL {
         let dir = FileManager.default.temporaryDirectory
             .appendingPathComponent("GateGuidePreviews", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let targetURL = dir.appendingPathComponent("\(id.uuidString)-\(sanitizedFileName)")
+        let stamp = Int(updatedAt.timeIntervalSince1970)
+        let targetURL = dir.appendingPathComponent("\(id.uuidString)-\(stamp)-\(sanitizedFileName)")
         try fileData.write(to: targetURL, options: .atomic)
         return targetURL
     }
+
+    @MainActor
+    func presentAirPrint() {
+        guard UIPrintInteractionController.canPrint(fileData) else { return }
+        let printController = UIPrintInteractionController.shared
+        let printInfo = UIPrintInfo(dictionary: nil)
+        printInfo.outputType = .general
+        printInfo.jobName = title
+        printController.printInfo = printInfo
+        printController.printingItem = fileData
+        printController.present(animated: true)
+    }
 }
 
-// MARK: - Wireframe Sample Templates & Initial Seeding
+struct ShareableDocumentFile: Transferable {
+    let data: Data
+    let fileName: String
+    let contentType: UTType
 
-enum SampleTravelDocuments {
-    struct Template: Identifiable {
-        let id: String
-        let displayTitle: String
-        let fileName: String
-        let utType: UTType
-        let symbolName: String
-    }
-
-    static let availableTemplates: [Template] = [
-        Template(
-            id: "airline-form",
-            displayTitle: "Airline form",
-            fileName: "Airline form.pdf",
-            utType: .pdf,
-            symbolName: "doc.text"
-        ),
-        Template(
-            id: "trip-notes",
-            displayTitle: "Trip notes",
-            fileName: "Trip notes.jpg",
-            utType: .jpeg,
-            symbolName: "doc.richtext"
-        )
-    ]
-
-    /// Seeds initial sample items once if the user's document vault is empty,
-    /// matching the initial state in the wireframe.
-    @MainActor
-    static func seedIfNeeded(in context: ModelContext, existingCount: Int) {
-        let seededKey = "GateGuide.didSeedInitialDocuments"
-        guard existingCount == 0, !UserDefaults.standard.bool(forKey: seededKey) else { return }
-        for template in availableTemplates {
-            if let doc = makeDocument(from: template) {
-                context.insert(doc)
-            }
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .data) { item in
+            item.data
         }
-        try? context.save()
-        UserDefaults.standard.set(true, forKey: seededKey)
-    }
-
-    static func makeDocument(from template: Template) -> TravelDocument? {
-        let data: Data?
-        if template.utType.conforms(to: .pdf) {
-            data = renderSampleAirlinePDF()
-        } else {
-            data = renderSampleTripNotesJPEG()
-        }
-        guard let data else { return nil }
-        return TravelDocument(
-            title: template.displayTitle,
-            fileName: template.fileName,
-            utTypeIdentifier: template.utType.identifier,
-            fileData: data
-        )
-    }
-
-    /// Generates a real multi-section U.S. DOT Service Animal Air Transportation sample PDF.
-    private static func renderSampleAirlinePDF() -> Data {
-        let pageRect = CGRect(x: 0, y: 0, width: 612, height: 792) // US Letter
-        let renderer = UIGraphicsPDFRenderer(bounds: pageRect)
-        return renderer.pdfData { ctx in
-            ctx.beginPage()
-            let titleAttrs: [NSAttributedString.Key: Any] = [
-                .font: UIFont.boldSystemFont(ofSize: 20),
-                .foregroundColor: UIColor(red: 0.059, green: 0.298, blue: 0.227, alpha: 1)
-            ]
-            let subtitleAttrs: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(ofSize: 12, weight: .semibold),
-                .foregroundColor: UIColor.darkGray
-            ]
-            let bodyAttrs: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(ofSize: 13),
-                .foregroundColor: UIColor.black
-            ]
-
-            "U.S. DOT Service Animal Air Transportation Form".draw(
-                in: CGRect(x: 48, y: 54, width: 516, height: 32),
-                withAttributes: titleAttrs
-            )
-            "DTW McNamara Terminal • Airline Check-In & Gate Verification Copy".draw(
-                in: CGRect(x: 48, y: 88, width: 516, height: 22),
-                withAttributes: subtitleAttrs
-            )
-
-            let body = """
-            1. Handler & Flight Information
-               • Departure Airport: Detroit Metropolitan Wayne County Airport (DTW) — Concourse A
-               • Accommodation Requested: bulkhead / floor space for trained service animal
-
-            2. Service Animal Health, Behavior & Training Attestation
-               • Vaccinations: Current Rabies & Core Immunization Records Verified
-               • Public Access Training: Trained to perform disability-mitigating tasks under ADA / ACAA
-               • Relief Attestation: Animal will not need to relieve itself on flight or can do so safely
-
-            3. Gate & TSA Reminder
-               • Present this form at airline check-in or gate podium if requested for flight records.
-            """
-            body.draw(in: CGRect(x: 48, y: 132, width: 516, height: 560), withAttributes: bodyAttrs)
-        }
-    }
-
-    /// Generates a real high-resolution Trip Notes JPEG image for QuickLook previewing.
-    private static func renderSampleTripNotesJPEG() -> Data? {
-        let size = CGSize(width: 900, height: 1200)
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { ctx in
-            UIColor(red: 0.965, green: 0.976, blue: 0.973, alpha: 1).setFill()
-            ctx.fill(CGRect(origin: .zero, size: size))
-
-            let headerRect = CGRect(x: 48, y: 56, width: 804, height: 120)
-            UIColor(red: 0.863, green: 0.925, blue: 0.894, alpha: 1).setFill()
-            UIBezierPath(roundedRect: headerRect, cornerRadius: 20).fill()
-
-            let titleAttrs: [NSAttributedString.Key: Any] = [
-                .font: UIFont.boldSystemFont(ofSize: 34),
-                .foregroundColor: UIColor(red: 0.059, green: 0.298, blue: 0.227, alpha: 1)
-            ]
-            "DTW Trip & Relief Area Notes".draw(
-                in: CGRect(x: 80, y: 94, width: 740, height: 48),
-                withAttributes: titleAttrs
-            )
-
-            let notesAttrs: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(ofSize: 24, weight: .regular),
-                .foregroundColor: UIColor(red: 0.055, green: 0.122, blue: 0.102, alpha: 1)
-            ]
-            let notes = """
-            • Terminal: McNamara Terminal (Concourse A, Level 2)
-            • Pre-Security Relief: Outside baggage claim doors
-            • Post-Security Relief: Near Gate A34 / Concourse A center
-            • Step-Free Access: Main concourse elevators & level walkways
-            • Emergency Contact & Vet Info: Saved offline in GateGuide
-            """
-            notes.draw(in: CGRect(x: 64, y: 220, width: 772, height: 860), withAttributes: notesAttrs)
-        }
-        return image.jpegData(compressionQuality: 0.9)
+        .suggestedFileName { $0.fileName }
     }
 }

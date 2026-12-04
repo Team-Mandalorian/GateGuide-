@@ -37,7 +37,9 @@ struct GateGuideBrandToolbar: ToolbarContent {
                     Text("GateGuide")
                         .font(.headline.weight(.bold))
                         .foregroundStyle(GateGuideTheme.inkPrimary)
+                        .lineLimit(1)
                 }
+                .fixedSize(horizontal: true, vertical: false)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("GateGuide")
             }
@@ -50,12 +52,12 @@ struct GateGuideBrandToolbar: ToolbarContent {
                 .tracking(0.8)
                 .foregroundStyle(GateGuideTheme.inkSecondary)
                 .padding(.horizontal, 6)
+                .fixedSize(horizontal: true, vertical: false)
                 .accessibilityLabel("\(airportCode) Airport")
         }
     }
 }
 
-/// Uppercase tracked eyebrow + bold screen title header.
 struct GateGuideScreenHeader: View {
     let eyebrow: String
     let title: String
@@ -75,7 +77,6 @@ struct GateGuideScreenHeader: View {
     }
 }
 
-/// Full-width wireframe action button with leading label and trailing right arrow.
 struct GateGuideActionButton: View {
     enum Style {
         case primary
@@ -84,6 +85,7 @@ struct GateGuideActionButton: View {
 
     let title: String
     let style: Style
+    var systemImage: String = "arrow.right"
     let action: () -> Void
 
     var body: some View {
@@ -92,7 +94,7 @@ struct GateGuideActionButton: View {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
                 Spacer()
-                Image(systemName: "arrow.right")
+                Image(systemName: systemImage)
                     .font(.subheadline.weight(.semibold))
             }
             .foregroundStyle(style == .primary ? .white : GateGuideTheme.forestPrimary)

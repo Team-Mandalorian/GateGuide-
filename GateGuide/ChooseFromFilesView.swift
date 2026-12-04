@@ -8,78 +8,78 @@
 import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
+import PhotosUI
 
 struct ChooseFromFilesView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
 
-    @State private var searchText = ""
-    @State private var isShowingSystemImporter = false
+    let onNavigate: (DocumentsRoute) -> Void
+    let onBack: () -> Void
+    let onDocumentSaved: (TravelDocument) -> Void
+
+    @State private var showVetSourceDialog = false
     @State private var isShowingCameraScanner = false
-    @State private var importError: String?
+    @State private var showSimulatorCameraAlert = false
+    @State private var isShowingVetPhotoPicker = false
+    @State private var selectedVetPhoto: PhotosPickerItem?
 
-    private var filteredTemplates: [SampleTravelDocuments.Template] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return SampleTravelDocuments.availableTemplates }
-        return SampleTravelDocuments.availableTemplates.filter {
-            $0.fileName.localizedCaseInsensitiveContains(query)
-                || $0.displayTitle.localizedCaseInsensitiveContains(query)
-        }
-    }
+    @State private var isShowingSystemImporter = false
+    @State private var pendingImportCategory: DocumentCategory = .uploaded
+    @State private var importError: String?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 GateGuideScreenHeader(
-                    eyebrow: "Documents / sample picker",
-                    title: "Choose from Files"
+                    eyebrow: "Travel docs / add new",
+                    title: "Add Document"
                 )
                 .padding(.bottom, 6)
 
-                // Row 1: Search Files
-                searchRow
-
-                // Row 2: Scan Document with Camera (VisionKit -> Multi-page PDF)
-                if DocumentScannerView.isAvailable {
-                    PickerRowCard(
-                        symbolName: "doc.viewfinder",
-                        title: "Scan Document",
-                        trailingText: "Camera PDF",
-                        action: { isShowingCameraScanner = true }
-                    )
+                ActionOptionCard(
+                    symbolName: "checkmark.seal.text.page",
+                    title: "U.S. DOT Service Animal Form",
+                    subtitle: "Answer quick questions & sign official OMB 2105-0576 PDF",
+                    trailingText: "Fill & Sign"
+                ) {
+                    onNavigate(.dotFormBuilder(nil))
                 }
 
-                // Row 3: Downloads -> Launches native iOS Files App (.fileImporter)
-                PickerRowCard(
-                    symbolName: "arrow.down",
-                    title: "Downloads",
-                    trailingText: "Browse iPhone",
-                    action: { isShowingSystemImporter = true }
-                )
-
-                // Rows 4 & 5: Sample DTW travel documents ("Airline form.pdf", "Trip notes.jpg")
-                ForEach(filteredTemplates) { template in
-                    PickerRowCard(
-                        symbolName: template.symbolName,
-                        title: template.fileName,
-                        trailingText: "Add",
-                        action: { importSampleTemplate(template) }
-                    )
+                ActionOptionCard(
+                    symbolName: "cross.case",
+                    title: "Vet Records & Rabies Cert",
+                    subtitle: "Scan physical paperwork with camera or upload from device",
+                    trailingText: "Scan / Add"
+                ) {
+                    showVetSourceDialog = true
                 }
 
-                if filteredTemplates.isEmpty {
-                    Text("No matching sample files. Tap Scan Document or Downloads to add any PDF or image.")
-                        .font(.footnote)
-                        .foregroundStyle(GateGuideTheme.inkSecondary)
-                        .padding(.vertical, 8)
+                ActionOptionCard(
+                    symbolName: "note.text",
+                    title: "Write Trip Notes",
+                    subtitle: "Create custom flight, relief area, or vet contact notes",
+                    trailingText: "Write"
+                ) {
+                    onNavigate(.tripNoteEditor(nil))
                 }
 
-                // Bottom secondary Cancel -> button matching team wireframe
+                ActionOptionCard(
+                    symbolName: "folder",
+                    title: "Browse iPhone Files",
+                    subtitle: "Import existing PDFs or images from Downloads or iCloud",
+                    trailingText: "Browse"
+                ) {
+                    pendingImportCategory = .uploaded
+                    isShowingSystemImporter = true
+                }
+
+                // Wide Cancel Action featuring a forward arrow (pop to Screen 1)
                 GateGuideActionButton(
                     title: "Cancel",
-                    style: .secondary
+                    style: .secondary,
+                    systemImage: "arrow.right"
                 ) {
-                    dismiss()
+                    onBack()
                 }
                 .padding(.top, 10)
             }
@@ -90,18 +90,63 @@ struct ChooseFromFilesView: View {
         .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            // Native Liquid Glass Back button appears automatically on leading side
-            GateGuideBrandToolbar(airportCode: "DTW", showBrandLeading: false)
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    onBack()
+                } label: {
+                    Image(systemName: "chevron.backward")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(GateGuideTheme.forestPrimary)
+                }
+                .accessibilityLabel("Back to documents")
+            }
+
+            ToolbarItem(placement: .topBarTrailing) {
+                Text("DTW")
+                    .font(.caption.weight(.semibold))
+                    .tracking(0.8)
+                    .foregroundStyle(GateGuideTheme.inkSecondary)
+                    .padding(.horizontal, 6)
+            }
+        }
+        // Disables Default UIKit back buttons to protect our custom flow
+        .navigationBarBackButtonHidden(true)
+        .confirmationDialog("Add Vet Record", isPresented: $showVetSourceDialog, titleVisibility: .visible) {
+            Button("Scan with Camera") {
+                if DocumentScannerView.isSupportedOnDevice {
+                    isShowingCameraScanner = true
+                } else {
+                    showSimulatorCameraAlert = true
+                }
+            }
+            Button("Choose from Photo Library") {
+                isShowingVetPhotoPicker = true
+            }
+            Button("Upload PDF / File") {
+                pendingImportCategory = .vetRecord
+                isShowingSystemImporter = true
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("Camera Unavailable on Simulator", isPresented: $showSimulatorCameraAlert) {
+            Button("Choose from Photo Library") {
+                isShowingVetPhotoPicker = true
+            }
+            Button("Upload PDF / File") {
+                pendingImportCategory = .vetRecord
+                isShowingSystemImporter = true
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The document camera scanner requires a physical iPhone camera. Use Photo Library or Upload PDF to test on the Simulator.")
         }
         .fullScreenCover(isPresented: $isShowingCameraScanner) {
             DocumentScannerView(
                 onScanComplete: { pdfData, pageCount in
                     isShowingCameraScanner = false
-                    saveScannedPDF(pdfData, pageCount: pageCount)
+                    saveScannedVetPDF(pdfData, pageCount: pageCount)
                 },
-                onCancel: {
-                    isShowingCameraScanner = false
-                },
+                onCancel: { isShowingCameraScanner = false },
                 onError: { error in
                     isShowingCameraScanner = false
                     importError = error.localizedDescription
@@ -109,12 +154,28 @@ struct ChooseFromFilesView: View {
             )
             .ignoresSafeArea()
         }
+        .photosPicker(isPresented: $isShowingVetPhotoPicker, selection: $selectedVetPhoto, matching: .images)
+        .task(id: selectedVetPhoto) {
+            guard let selectedVetPhoto else { return }
+            if let data = try? await selectedVetPhoto.loadTransferable(type: Data.self) {
+                let doc = TravelDocument(
+                    title: "Vet Record",
+                    fileName: "Vet Record.jpg",
+                    category: .vetRecord,
+                    utTypeIdentifier: UTType.jpeg.identifier,
+                    fileData: data
+                )
+                modelContext.insert(doc)
+                try? modelContext.save()
+                onDocumentSaved(doc)
+            }
+        }
         .fileImporter(
             isPresented: $isShowingSystemImporter,
             allowedContentTypes: [.pdf, .image, .plainText],
             allowsMultipleSelection: false
         ) { result in
-            handleSystemFileImport(result)
+            handleSystemFileImport(result, category: pendingImportCategory)
         }
         .alert("Import Failed", isPresented: Binding(
             get: { importError != nil },
@@ -126,82 +187,30 @@ struct ChooseFromFilesView: View {
         }
     }
 
-    private var searchRow: some View {
-        HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(GateGuideTheme.mintTint)
-                .frame(width: 34, height: 34)
-                .overlay {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(GateGuideTheme.forestPrimary)
-                }
-
-            TextField("Search Files", text: $searchText)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(GateGuideTheme.inkPrimary)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-
-            if !searchText.isEmpty {
-                Button {
-                    searchText = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(GateGuideTheme.inkSecondary)
-                }
-                .accessibilityLabel("Clear search")
-            }
-        }
-        .padding(.horizontal, 12)
-        .frame(minHeight: 54)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(GateGuideTheme.cardSurface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
-                )
-        )
-    }
-
-    private func saveScannedPDF(_ pdfData: Data, pageCount: Int) {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMM d, h:mm a"
-        let timestamp = formatter.string(from: .now)
-        let title = pageCount > 1 ? "Scanned Form (\(pageCount)p)" : "Scanned Form \(timestamp)"
-
-        let document = TravelDocument(
+    private func saveScannedVetPDF(_ pdfData: Data, pageCount: Int) {
+        let title = pageCount > 1 ? "Vet Record (\(pageCount) pages)" : "Vet Record"
+        let doc = TravelDocument(
             title: title,
             fileName: "\(title).pdf",
+            category: .vetRecord,
             utTypeIdentifier: UTType.pdf.identifier,
             fileData: pdfData
         )
-        modelContext.insert(document)
-        try? modelContext.save()
-        dismiss()
-    }
-
-    private func importSampleTemplate(_ template: SampleTravelDocuments.Template) {
-        guard let doc = SampleTravelDocuments.makeDocument(from: template) else { return }
         modelContext.insert(doc)
         try? modelContext.save()
-        dismiss()
+        onDocumentSaved(doc)
     }
 
-    private func handleSystemFileImport(_ result: Result<[URL], Error>) {
+    private func handleSystemFileImport(_ result: Result<[URL], Error>, category: DocumentCategory) {
         switch result {
         case .failure(let error):
             importError = error.localizedDescription
 
         case .success(let urls):
             guard let url = urls.first else { return }
-
             let hasAccess = url.startAccessingSecurityScopedResource()
             defer {
-                if hasAccess {
-                    url.stopAccessingSecurityScopedResource()
-                }
+                if hasAccess { url.stopAccessingSecurityScopedResource() }
             }
 
             do {
@@ -214,12 +223,13 @@ struct ChooseFromFilesView: View {
                 let document = TravelDocument(
                     title: cleanTitle.isEmpty ? rawName : cleanTitle,
                     fileName: rawName,
+                    category: category,
                     utTypeIdentifier: typeID,
                     fileData: data
                 )
                 modelContext.insert(document)
                 try modelContext.save()
-                dismiss()
+                onDocumentSaved(document)
             } catch {
                 importError = "Could not read \(url.lastPathComponent): \(error.localizedDescription)"
             }
@@ -227,48 +237,51 @@ struct ChooseFromFilesView: View {
     }
 }
 
-private struct PickerRowCard: View {
+private struct ActionOptionCard: View {
     let symbolName: String
     let title: String
+    let subtitle: String
     let trailingText: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(GateGuideTheme.mintTint)
-                    .frame(width: 34, height: 34)
+                    .frame(width: 42, height: 42)
                     .overlay {
                         Image(systemName: symbolName)
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(GateGuideTheme.forestPrimary)
                     }
 
-                Text(title)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(GateGuideTheme.inkPrimary)
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(GateGuideTheme.inkPrimary)
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(GateGuideTheme.inkSecondary)
+                        .lineLimit(2)
+                }
 
-                Spacer()
+                Spacer(minLength: 4)
 
                 Text(trailingText)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(GateGuideTheme.inkSecondary)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(GateGuideTheme.forestPrimary)
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 54)
+            .padding(12)
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(GateGuideTheme.cardSurface)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
                     )
             )
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title), \(trailingText)")
     }
 }
