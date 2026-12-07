@@ -5,7 +5,6 @@
 //  Created by Samer Kanbar on 12/3/26.
 //
 
-
 import SwiftUI
 import SwiftData
 import QuickLook
@@ -86,13 +85,13 @@ struct DocumentsView: View {
                     .padding(.top, 4)
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 8)
+                .padding(.top, 4)
                 .padding(.bottom, 32)
             }
             .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                GateGuideBrandToolbar(airportCode: "DTW", showBrandLeading: true)
+                GateGuideBrandToolbar(airportCode: "DTW", showBrandLeading: false)
             }
             .navigationDestination(for: DocumentsRoute.self) { route in
                 switch route {
