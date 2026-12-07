@@ -22,8 +22,8 @@ struct ContentView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
             Tab("Navigate", systemImage: "location.north.fill", value: .navigate) {
-                // Swap RouteTestView() with Teammate 1's final NavigateView() when ready
-                RouteTestView()
+                // GateMapView manages its own NavigationStack(path:)
+                GateMapView()
             }
 
             Tab("Show TSA", systemImage: "checkmark.shield.fill", value: .showTSA) {
