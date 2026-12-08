@@ -11,8 +11,21 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "GateGuide", "target-membership": [ "GateGuide" ] },
     {
+      "kind": "folder",
+      "path": "GateGuide",
+      "target-membership": [
+        "GateGuide",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "GateGuide",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
@@ -41,6 +54,7 @@
         "CURRENT_PROJECT_VERSION": "1",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "GateGuide/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Gate Guide",
         "INFOPLIST_KEY_NSLocationWhenInUseUsageDescription": "GateGuide uses your location to give walking directions from where you are to your gate.",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",

@@ -15,6 +15,10 @@ struct ServiceDogFormView: View {
     @State private var showSummary = false
 
     var body: some View {
+        GateGuideScreenHeader(
+            eyebrow: "Help TSA understand your scenario",
+            title: "Share TSA"
+        )
         Form {
             Section("Service Dog") {
                 TextField("Dog's name", text: $profile.dogName)
@@ -68,3 +72,7 @@ struct ServiceDogFormView: View {
         }
     }
 }
+
+//#Preview {
+//    ServiceDogFormView(profile: null);
+//}
