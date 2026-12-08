@@ -5,6 +5,7 @@
 
 import SwiftUI
 import PhotosUI
+import ImageIO
 
 /// Form where the user enters their service dog's name, training organization, and ID card photo.
 /// Edits are written straight to the SwiftData model, so they persist automatically.
@@ -13,6 +14,8 @@ struct ServiceDogFormView: View {
 
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var showSummary = false
+    /// Decoded ID card, cached so typing in the text fields doesn't re-decode the image every render.
+    @State private var idCardImage: UIImage?
 
     var body: some View {
         GateGuideScreenHeader(
@@ -29,8 +32,8 @@ struct ServiceDogFormView: View {
             }
 
             Section("ID Card") {
-                if let data = profile.idCardImageData, let uiImage = UIImage(data: data) {
-                    Image(uiImage: uiImage)
+                if let idCardImage {
+                    Image(uiImage: idCardImage)
                         .resizable()
                         .scaledToFit()
                         .clipShape(.rect(cornerRadius: 8))
@@ -64,13 +67,51 @@ struct ServiceDogFormView: View {
             ServiceDogSummaryView(profile: profile)
         }
         .task(id: selectedPhoto) {
-            // Load the picked photo's data and save it to the profile.
+            // Load the picked photo, shrink it, and save it to the profile.
             guard let selectedPhoto else { return }
             if let data = try? await selectedPhoto.loadTransferable(type: Data.self) {
-                profile.idCardImageData = data
+                profile.idCardImageData = await downscaledIDCardData(from: data) ?? data
             }
         }
+        .task(id: profile.idCardImageData) {
+            guard let data = profile.idCardImageData else {
+                idCardImage = nil
+                return
+            }
+            // Shrink ID cards saved at full resolution before this change.
+            // Reassigning the data re-runs this task with the smaller image.
+            if data.count > maxStoredIDCardBytes, let smaller = await downscaledIDCardData(from: data) {
+                profile.idCardImageData = smaller
+                return
+            }
+            idCardImage = await UIImage(data: data)?.byPreparingForDisplay()
+        }
     }
+}
+
+/// Saved ID cards larger than this are assumed to be full-resolution originals.
+private let maxStoredIDCardBytes = 1_000_000
+
+/// Resizes the image so its longest side is at most `maxPixelSize` and re-encodes it as JPEG.
+/// That's plenty to read an ID card, and far smaller than a full-resolution camera photo.
+/// Runs off the main actor so picking a photo doesn't freeze the UI.
+@concurrent
+private func downscaledIDCardData(from data: Data, maxPixelSize: Int = 1600) async -> Data? {
+    let sourceOptions: [CFString: Any] = [kCGImageSourceShouldCache: false]
+    guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions as CFDictionary) else {
+        return nil
+    }
+    // ImageIO downsamples while decoding, so the full-size image is never held in memory.
+    // WithTransform applies the photo's EXIF orientation so the result isn't rotated.
+    let thumbnailOptions: [CFString: Any] = [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceCreateThumbnailWithTransform: true,
+        kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
+    ]
+    guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary) else {
+        return nil
+    }
+    return UIImage(cgImage: cgImage).jpegData(compressionQuality: 0.8)
 }
 
 //#Preview {

@@ -9,6 +9,9 @@ import SwiftUI
 struct ServiceDogSummaryView: View {
     let profile: ServiceDogProfile
 
+    /// Decoded off the main thread once, instead of on every render.
+    @State private var idCardImage: UIImage?
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -16,8 +19,8 @@ struct ServiceDogSummaryView: View {
                 Text("This is my service dog, **\(profile.dogName)**. \(profile.dogName) was trained by **\(profile.trainingOrganization)** to perform tasks that assist me with my disability. A copy of \(profile.dogName)'s identification card is shown below.")
                     .font(.body)
 
-                if let data = profile.idCardImageData, let uiImage = UIImage(data: data) {
-                    Image(uiImage: uiImage)
+                if let idCardImage {
+                    Image(uiImage: idCardImage)
                         .resizable()
                         .scaledToFit()
                         .clipShape(.rect(cornerRadius: 12))
@@ -27,5 +30,12 @@ struct ServiceDogSummaryView: View {
             .padding()
         }
         .navigationTitle(profile.dogName)
+        .task(id: profile.idCardImageData) {
+            guard let data = profile.idCardImageData else {
+                idCardImage = nil
+                return
+            }
+            idCardImage = await UIImage(data: data)?.byPreparingForDisplay()
+        }
     }
 }
