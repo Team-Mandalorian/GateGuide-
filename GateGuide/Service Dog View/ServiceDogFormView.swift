@@ -19,6 +19,7 @@ struct ServiceDogFormView: View {
             Section("Service Dog") {
                 TextField("Dog's name", text: $profile.dogName)
                     .textContentType(.name)
+                    
                 TextField("Training organization", text: $profile.trainingOrganization)
                     .textContentType(.organizationName)
             }
