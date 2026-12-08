@@ -19,8 +19,12 @@ struct GateMapView: View {
                     .containerRelativeFrame(.vertical) { height, _ in height / 2 }
                 gateList
             }
+            .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
             .navigationTitle("Concourse A")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                GateGuideBrandToolbar(airportCode: "DTW", showBrandLeading: false)
+            }
             .navigationDestination(for: IndoorPoint.self) { gate in
                 RoutePreviewView(planner: planner, gate: gate)
             }
@@ -41,7 +45,7 @@ struct GateMapView: View {
                 // apart even when the labels are hidden at this zoom.
                 Marker(gate.title, monogram: Text(gate.name),
                        coordinate: gate.coordinate.clCoordinate)
-                    .tint(.blue)
+                    .tint(GateGuideTheme.forestPrimary)
                     .tag(gate.id)
             }
             UserAnnotation()
@@ -56,38 +60,82 @@ struct GateMapView: View {
 
     private var gateList: some View {
         ScrollViewReader { proxy in
-            List {
-                if let error = planner.loadError {
-                    Text(error)
-                }
-                Section("Choose a gate") {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 10) {
+                    if let error = planner.loadError {
+                        Text(error)
+                            .font(.footnote)
+                            .foregroundStyle(GateGuideTheme.inkSecondary)
+                    }
+
+                    Text("Choose a gate".uppercased())
+                        .font(.caption2.weight(.semibold))
+                        .tracking(0.9)
+                        .foregroundStyle(GateGuideTheme.inkSecondary)
+                        .accessibilityAddTraits(.isHeader)
+
                     ForEach(planner.gates) { gate in
-                        Button {
-                            selectedGateID = gate.id
-                            path.append(gate)
-                        } label: {
-                            HStack {
-                                Text(gate.title)
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .foregroundStyle(.tertiary)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                        .accessibilityHint("Shows the route to this gate.")
-                        .listRowBackground(gate.id == selectedGateID ? Color.accentColor.opacity(0.15) : nil)
-                        .id(gate.id)
+                        gateRow(gate)
+                            .id(gate.id)
                     }
                 }
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
+                .padding(.bottom, 32)
             }
-            .listStyle(.plain)
+            .background(GateGuideTheme.canvasBackground)
             // A marker tapped on the map brings its gate into view in the list.
             .onChange(of: selectedGateID) { _, id in
                 guard let id else { return }
                 withAnimation { proxy.scrollTo(id, anchor: .center) }
             }
         }
+    }
+
+    /// A gate card in the list; the selected gate is highlighted in mint.
+    private func gateRow(_ gate: IndoorPoint) -> some View {
+        let isSelected = gate.id == selectedGateID
+        return Button {
+            selectedGateID = gate.id
+            path.append(gate)
+        } label: {
+            HStack(spacing: 12) {
+                Text(gate.name)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(isSelected ? .white : GateGuideTheme.forestPrimary)
+                    .frame(width: 40, height: 40)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(isSelected ? GateGuideTheme.forestPrimary : GateGuideTheme.mintTint)
+                    )
+                    .accessibilityHidden(true)
+
+                Text(gate.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(GateGuideTheme.inkPrimary)
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(GateGuideTheme.inkSecondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(12)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(isSelected ? GateGuideTheme.mintTint : GateGuideTheme.cardSurface)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(isSelected ? GateGuideTheme.forestPrimary : GateGuideTheme.subtleBorder,
+                                    lineWidth: 1)
+                    )
+            )
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Shows the route to this gate.")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
