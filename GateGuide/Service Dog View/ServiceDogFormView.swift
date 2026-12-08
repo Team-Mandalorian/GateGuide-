@@ -14,56 +14,48 @@ struct ServiceDogFormView: View {
     @Bindable var profile: ServiceDogProfile
 
     @State private var selectedPhoto: PhotosPickerItem?
+    @State private var showPhotoPicker = false
     @State private var showSummary = false
     /// Decoded ID card, cached so typing in the text fields doesn't re-decode the image every render.
     @State private var idCardImage: UIImage?
 
     var body: some View {
-        GateGuideScreenHeader(
-            eyebrow: "Help TSA understand your scenario",
-            title: "Show TSA"
-        )
-        Form {
-            Section("Service Dog") {
-                TextField("Dog's name", text: $profile.dogName)
-                    .textContentType(.name)
-                    
-                TextField("Training organization", text: $profile.trainingOrganization)
-                    .textContentType(.organizationName)
-            }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                GateGuideScreenHeader(
+                    eyebrow: "Help TSA understand your scenario",
+                    title: "Show TSA"
+                )
 
-            Section("ID Card") {
-                if let idCardImage {
-                    Image(uiImage: idCardImage)
-                        .resizable()
-                        .scaledToFit()
-                        .clipShape(.rect(cornerRadius: 8))
-                        .accessibilityLabel("Service dog ID card")
+                sectionLabel("Service Dog")
+                VStack(spacing: 10) {
+                    themedField("Dog's name", text: $profile.dogName, systemImage: "pawprint")
+                        .textContentType(.name)
+                    themedField("Training organization", text: $profile.trainingOrganization, systemImage: "building.2")
+                        .textContentType(.organizationName)
                 }
 
-                PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                    Label(
-                        profile.idCardImageData == nil ? "Upload ID card" : "Replace ID card",
-                        systemImage: "photo.badge.plus"
-                    )
-                }
+                sectionLabel("ID Card")
+                idCardCard
 
-                if profile.idCardImageData != nil {
-                    Button("Remove ID card", role: .destructive) {
-                        profile.idCardImageData = nil
-                        selectedPhoto = nil
-                    }
-                }
-            }
-
-            Section {
-                Button("Save") {
+                // Edits save automatically, so this just opens the summary to show the officer.
+                GateGuideActionButton(title: "Show to TSA", style: .primary) {
                     showSummary = true
                 }
                 .disabled(!profile.isComplete)
+                .opacity(profile.isComplete ? 1 : 0.45)
+                .padding(.top, 4)
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 32)
         }
-        .navigationTitle("Service Dog Info")
+        .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            GateGuideBrandToolbar(airportCode: "DTW", showBrandLeading: false)
+        }
+        .photosPicker(isPresented: $showPhotoPicker, selection: $selectedPhoto, matching: .images)
         .navigationDestination(isPresented: $showSummary) {
             ServiceDogSummaryView(profile: profile)
         }
@@ -87,6 +79,103 @@ struct ServiceDogFormView: View {
             }
             idCardImage = await UIImage(data: data)?.byPreparingForDisplay()
         }
+    }
+
+    private func sectionLabel(_ text: String) -> some View {
+        Text(text.uppercased())
+            .font(.caption2.weight(.semibold))
+            .tracking(0.9)
+            .foregroundStyle(GateGuideTheme.inkSecondary)
+            .padding(.top, 4)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Text field styled to match the Documents search bar.
+    private func themedField(_ prompt: String, text: Binding<String>, systemImage: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: systemImage)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(GateGuideTheme.forestPrimary)
+                .frame(width: 20)
+                .accessibilityHidden(true)
+
+            TextField(prompt, text: text)
+                .font(.subheadline)
+                .foregroundStyle(GateGuideTheme.inkPrimary)
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 44)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(GateGuideTheme.cardSurface)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                )
+        )
+    }
+
+    private var idCardCard: some View {
+        VStack(spacing: 12) {
+            if let idCardImage {
+                Image(uiImage: idCardImage)
+                    .resizable()
+                    .scaledToFit()
+                    .clipShape(.rect(cornerRadius: 12, style: .continuous))
+                    .accessibilityLabel("Service dog ID card")
+            } else {
+                VStack(spacing: 10) {
+                    Image(systemName: "person.text.rectangle")
+                        .font(.system(size: 28, weight: .medium))
+                        .foregroundStyle(GateGuideTheme.forestPrimary)
+                        .frame(width: 52, height: 52)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(GateGuideTheme.mintTint)
+                        )
+                        .accessibilityHidden(true)
+
+                    Text("No ID card uploaded")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(GateGuideTheme.inkPrimary)
+
+                    Text("Add a photo of your dog's service animal ID so you can show it at the checkpoint.")
+                        .font(.footnote)
+                        .foregroundStyle(GateGuideTheme.inkSecondary)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.vertical, 12)
+            }
+
+            GateGuideActionButton(
+                title: profile.idCardImageData == nil ? "Upload ID card" : "Replace ID card",
+                style: .secondary,
+                systemImage: "photo.badge.plus"
+            ) {
+                showPhotoPicker = true
+            }
+
+            if profile.idCardImageData != nil {
+                Button(role: .destructive) {
+                    profile.idCardImageData = nil
+                    selectedPhoto = nil
+                } label: {
+                    Label("Remove ID card", systemImage: "trash")
+                        .font(.footnote.weight(.semibold))
+                }
+                .tint(.red)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(GateGuideTheme.cardSurface)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                )
+        )
     }
 }
 
@@ -124,7 +213,7 @@ private func downscaledIDCardData(from data: Data, maxPixelSize: Int = 1600) asy
     let profile = ServiceDogProfile(dogName: "Biscuit", trainingOrganization: "Canine Companions")
     container.mainContext.insert(profile)
 
-    // NavigationStack so the title and Continue navigation work like in the app.
+    // NavigationStack so the toolbar and summary navigation work like in the app.
     return NavigationStack {
         ServiceDogFormView(profile: profile)
     }
