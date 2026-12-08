@@ -6,6 +6,7 @@
 import SwiftUI
 import PhotosUI
 import ImageIO
+import SwiftData
 
 /// Form where the user enters their service dog's name, training organization, and ID card photo.
 /// Edits are written straight to the SwiftData model, so they persist automatically.
@@ -20,7 +21,7 @@ struct ServiceDogFormView: View {
     var body: some View {
         GateGuideScreenHeader(
             eyebrow: "Help TSA understand your scenario",
-            title: "Share TSA"
+            title: "Show TSA"
         )
         Form {
             Section("Service Dog") {
@@ -56,7 +57,7 @@ struct ServiceDogFormView: View {
             }
 
             Section {
-                Button("Continue") {
+                Button("Save") {
                     showSummary = true
                 }
                 .disabled(!profile.isComplete)
@@ -114,6 +115,18 @@ private func downscaledIDCardData(from data: Data, maxPixelSize: Int = 1600) asy
     return UIImage(cgImage: cgImage).jpegData(compressionQuality: 0.8)
 }
 
-//#Preview {
-//    ServiceDogFormView(profile: null);
-//}
+#Preview {
+    // SwiftData models need a container, so use a throwaway in-memory one with sample data.
+    let container = try! ModelContainer(
+        for: ServiceDogProfile.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    let profile = ServiceDogProfile(dogName: "Biscuit", trainingOrganization: "Canine Companions")
+    container.mainContext.insert(profile)
+
+    // NavigationStack so the title and Continue navigation work like in the app.
+    return NavigationStack {
+        ServiceDogFormView(profile: profile)
+    }
+    .modelContainer(container)
+}

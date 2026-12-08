@@ -12,6 +12,7 @@ struct RoutePreviewView: View {
     @State private var plan: RoutePlanner.Plan?
     @State private var errorMessage = ""
     @State private var position: MapCameraPosition = .automatic
+    @State private var showDirections = false
 
     /// An easy walking pace, in feet per minute (about 2.8 mph).
     private let feetPerMinute = 250.0
@@ -20,14 +21,15 @@ struct RoutePreviewView: View {
         Map(position: $position) {
             if let plan {
                 MapPolyline(coordinates: plan.route.path.map(\.clCoordinate))
-                    .stroke(.blue, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+                    .stroke(GateGuideTheme.forestPrimary,
+                            style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
                 Marker(plan.usesDefaultStart ? "Start" : "You", systemImage: "figure.walk",
                        coordinate: plan.start.clCoordinate)
-                    .tint(.green)
+                    .tint(GateGuideTheme.inkSecondary)
             }
             Marker(gate.title, monogram: Text(gate.name),
                    coordinate: gate.coordinate.clCoordinate)
-                .tint(.blue)
+                .tint(GateGuideTheme.forestPrimary)
             UserAnnotation()
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
@@ -41,6 +43,12 @@ struct RoutePreviewView: View {
         .toolbar {
             // Plans again from the latest location and compass reading.
             Button("Update route", systemImage: "arrow.clockwise") { makePlan() }
+                .tint(GateGuideTheme.forestPrimary)
+        }
+        .navigationDestination(isPresented: $showDirections) {
+            if let plan {
+                RouteDirectionsView(plan: plan)
+            }
         }
         .onAppear {
             if plan == nil { makePlan() }
@@ -54,32 +62,50 @@ struct RoutePreviewView: View {
                 let feet = Int(plan.route.totalFeet.rounded())
                 let minutes = max(1, Int((plan.route.totalFeet / feetPerMinute).rounded(.up)))
                 Text("About \(feet) feet · \(minutes) min walk")
-                    .font(.headline)
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(GateGuideTheme.inkPrimary)
                 if let first = plan.route.steps.first {
                     Text("First: \(first.text)")
+                        .font(.subheadline)
+                        .foregroundStyle(GateGuideTheme.inkPrimary)
                 }
                 if !plan.note.isEmpty {
                     Text(plan.note)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(GateGuideTheme.inkSecondary)
                 }
-                NavigationLink {
-                    RouteDirectionsView(plan: plan)
-                } label: {
-                    Text("Show written directions")
-                        .frame(maxWidth: .infinity)
+                GateGuideActionButton(
+                    title: "Show written directions",
+                    style: .primary,
+                    systemImage: "list.bullet"
+                ) {
+                    showDirections = true
                 }
-                .buttonStyle(.borderedProminent)
+                .padding(.top, 4)
             } else if !errorMessage.isEmpty {
                 Text(errorMessage)
+                    .font(.subheadline)
+                    .foregroundStyle(GateGuideTheme.inkPrimary)
             } else {
                 ProgressView("Planning route…")
+                    .tint(GateGuideTheme.forestPrimary)
+                    .foregroundStyle(GateGuideTheme.inkSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.regularMaterial, in: .rect(cornerRadius: 16))
-        .padding(.horizontal)
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(GateGuideTheme.cardSurface)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                )
+                // Lifts the card off the map so it stays readable over busy tiles.
+                .shadow(color: GateGuideTheme.inkPrimary.opacity(0.08), radius: 12, y: 4)
+        )
+        .padding(.horizontal, 20)
+        .padding(.bottom, 8)
     }
 
     private func makePlan() {
