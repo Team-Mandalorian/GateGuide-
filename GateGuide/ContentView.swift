@@ -21,12 +21,12 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            Tab("Navigate", systemImage: "location.north.fill", value: .navigate) {
+            Tab("Navigate", systemImage: "map", value: .navigate) {
                 // GateMapView manages its own NavigationStack(path:)
                 GateMapView()
             }
 
-            Tab("Show TSA", systemImage: "checkmark.shield.fill", value: .showTSA) {
+            Tab("Show TSA", systemImage: "person.text.rectangle", value: .showTSA) {
                 NavigationStack {
                     if let profile = profiles.first {
                         ServiceDogFormView(profile: profile)
@@ -39,7 +39,7 @@ struct ContentView: View {
                 }
             }
 
-            Tab("Documents", systemImage: "doc.text.fill", value: .documents) {
+            Tab("Documents", systemImage: "text.page", value: .documents) {
                 // DocumentsView manages its own NavigationStack(path:)
                 DocumentsView()
             }
