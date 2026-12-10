@@ -62,16 +62,16 @@ struct RoutePreviewView: View {
                 let feet = Int(plan.route.totalFeet.rounded())
                 let minutes = max(1, Int((plan.route.totalFeet / feetPerMinute).rounded(.up)))
                 Text("About \(feet) feet · \(minutes) min walk")
-                    .font(.headline.weight(.bold))
+                    .textStyle(.cardTitle)
                     .foregroundStyle(Color.inkPrimary)
                 if let first = plan.route.steps.first {
                     Text("First: \(first.text)")
-                        .font(.subheadline)
+                        .textStyle(.body)
                         .foregroundStyle(Color.inkPrimary)
                 }
                 if !plan.note.isEmpty {
                     Text(plan.note)
-                        .font(.footnote)
+                        .textStyle(.supporting)
                         .foregroundStyle(Color.inkSecondary)
                 }
                 GateGuideActionButton(
@@ -84,10 +84,11 @@ struct RoutePreviewView: View {
                 .padding(.top, 4)
             } else if !errorMessage.isEmpty {
                 Text(errorMessage)
-                    .font(.subheadline)
+                    .textStyle(.body)
                     .foregroundStyle(Color.inkPrimary)
             } else {
                 ProgressView("Planning route…")
+                    .textStyle(.body)
                     .tint(Color.forestPrimary)
                     .foregroundStyle(Color.inkSecondary)
             }

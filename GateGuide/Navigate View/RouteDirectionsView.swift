@@ -16,7 +16,7 @@ struct RouteDirectionsView: View {
 
                 if !plan.note.isEmpty {
                     Text(plan.note)
-                        .font(.footnote)
+                        .textStyle(.supporting)
                         .foregroundStyle(Color.inkSecondary)
                 }
 
@@ -63,7 +63,7 @@ struct RouteDirectionsView: View {
                 .accessibilityHidden(true)
 
             Text("\(number). \(step.text)")
-                .font(.subheadline)
+                .textStyle(.body)
                 .foregroundStyle(Color.inkPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 8)

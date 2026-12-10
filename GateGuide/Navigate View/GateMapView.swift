@@ -11,6 +11,8 @@ struct GateMapView: View {
     @State private var position: MapCameraPosition = .automatic
     @State private var selectedGateID: FeatureID?
     @State private var path: [IndoorPoint] = []
+    /// Gate badge size; grows with Dynamic Type alongside the badge's `.cardTitle` text.
+    @ScaledMetric(relativeTo: .headline) private var gateBadgeSize: CGFloat = 40
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -64,12 +66,12 @@ struct GateMapView: View {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     if let error = planner.loadError {
                         Text(error)
-                            .font(.footnote)
+                            .textStyle(.supporting)
                             .foregroundStyle(Color.inkSecondary)
                     }
 
                     Text("Choose a gate".uppercased())
-                        .font(.caption2.weight(.semibold))
+                        .textStyle(.caption)
                         .tracking(0.9)
                         .foregroundStyle(Color.inkSecondary)
                         .accessibilityAddTraits(.isHeader)
@@ -101,17 +103,22 @@ struct GateMapView: View {
         } label: {
             HStack(spacing: 12) {
                 Text(gate.name)
-                    .font(.subheadline.weight(.bold))
+                    .font(.gateGuide(.cardTitle))
                     .foregroundStyle(isSelected ? .white : Color.forestPrimary)
-                    .frame(width: 40, height: 40)
+                    .lineLimit(1)
+                    // Fixed square keeps gate names aligned; long names shrink slightly to fit.
+                    .minimumScaleFactor(0.75)
+                    .padding(.horizontal, 3)
+                    .frame(width: gateBadgeSize, height: gateBadgeSize)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .fill(isSelected ? Color.forestPrimary : Color.mintTint)
                     )
                     .accessibilityHidden(true)
 
+                // Font only, so the row button isn't announced as a heading.
                 Text(gate.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.gateGuide(.cardTitle))
                     .foregroundStyle(Color.inkPrimary)
 
                 Spacer()
