@@ -17,24 +17,24 @@ struct RouteDirectionsView: View {
                 if !plan.note.isEmpty {
                     Text(plan.note)
                         .font(.footnote)
-                        .foregroundStyle(GateGuideTheme.inkSecondary)
+                        .foregroundStyle(Color.inkSecondary)
                 }
 
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(plan.route.steps.enumerated()), id: \.element.id) { index, step in
                         if index > 0 {
                             Divider()
-                                .overlay(GateGuideTheme.subtleBorder)
+                                .overlay(Color.subtleBorder)
                         }
                         stepRow(number: index + 1, step: step)
                     }
                 }
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(GateGuideTheme.cardSurface)
+                        .fill(Color.cardSurface)
                         .overlay(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                                .stroke(Color.subtleBorder, lineWidth: 1)
                         )
                 )
             }
@@ -42,7 +42,7 @@ struct RouteDirectionsView: View {
             .padding(.top, 4)
             .padding(.bottom, 32)
         }
-        .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
+        .background(Color.canvasBackground.ignoresSafeArea())
         .navigationTitle("Directions")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -54,17 +54,17 @@ struct RouteDirectionsView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon(for: step.kind))
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(GateGuideTheme.forestPrimary)
+                .foregroundStyle(Color.forestPrimary)
                 .frame(width: 36, height: 36)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(GateGuideTheme.mintTint)
+                        .fill(Color.mintTint)
                 )
                 .accessibilityHidden(true)
 
             Text("\(number). \(step.text)")
                 .font(.subheadline)
-                .foregroundStyle(GateGuideTheme.inkPrimary)
+                .foregroundStyle(Color.inkPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 8)
         }

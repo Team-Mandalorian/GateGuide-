@@ -94,20 +94,20 @@ struct SignaturePadView: View {
                     .fill(Color.white)
                     .overlay(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(GateGuideTheme.subtleBorder, lineWidth: 1.5)
+                            .stroke(Color.subtleBorder, lineWidth: 1.5)
                     )
 
                 if isEmpty {
                     Text("Sign here with finger or Apple Pencil")
                         .font(.footnote)
-                        .foregroundStyle(GateGuideTheme.inkSecondary)
+                        .foregroundStyle(Color.inkSecondary)
                 }
 
                 // Baseline guide
                 VStack {
                     Spacer()
                     Rectangle()
-                        .fill(GateGuideTheme.subtleBorder)
+                        .fill(Color.subtleBorder)
                         .frame(height: 1)
                         .padding(.horizontal, 20)
                         .padding(.bottom, 28)
@@ -120,7 +120,7 @@ struct SignaturePadView: View {
                         path.addLines(stroke)
                         context.stroke(
                             path,
-                            with: .color(GateGuideTheme.inkPrimary),
+                            with: .color(Color.inkPrimary),
                             style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
                         )
                     }
@@ -145,7 +145,7 @@ struct SignaturePadView: View {
             HStack {
                 Text("Required for official DOT attestation")
                     .font(.caption)
-                    .foregroundStyle(GateGuideTheme.inkSecondary)
+                    .foregroundStyle(Color.inkSecondary)
                 Spacer()
                 if !isEmpty {
                     Button("Clear Signature", role: .destructive) {

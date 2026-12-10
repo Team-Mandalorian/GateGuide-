@@ -19,7 +19,7 @@ struct GateMapView: View {
                     .containerRelativeFrame(.vertical) { height, _ in height / 2 }
                 gateList
             }
-            .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
+            .background(Color.canvasBackground.ignoresSafeArea())
             .navigationTitle("Concourse A")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -45,7 +45,7 @@ struct GateMapView: View {
                 // apart even when the labels are hidden at this zoom.
                 Marker(gate.title, monogram: Text(gate.name),
                        coordinate: gate.coordinate.clCoordinate)
-                    .tint(GateGuideTheme.forestPrimary)
+                    .tint(Color.forestPrimary)
                     .tag(gate.id)
             }
             UserAnnotation()
@@ -65,13 +65,13 @@ struct GateMapView: View {
                     if let error = planner.loadError {
                         Text(error)
                             .font(.footnote)
-                            .foregroundStyle(GateGuideTheme.inkSecondary)
+                            .foregroundStyle(Color.inkSecondary)
                     }
 
                     Text("Choose a gate".uppercased())
                         .font(.caption2.weight(.semibold))
                         .tracking(0.9)
-                        .foregroundStyle(GateGuideTheme.inkSecondary)
+                        .foregroundStyle(Color.inkSecondary)
                         .accessibilityAddTraits(.isHeader)
 
                     ForEach(planner.gates) { gate in
@@ -83,7 +83,7 @@ struct GateMapView: View {
                 .padding(.top, 16)
                 .padding(.bottom, 32)
             }
-            .background(GateGuideTheme.canvasBackground)
+            .background(Color.canvasBackground)
             // A marker tapped on the map brings its gate into view in the list.
             .onChange(of: selectedGateID) { _, id in
                 guard let id else { return }
@@ -102,32 +102,32 @@ struct GateMapView: View {
             HStack(spacing: 12) {
                 Text(gate.name)
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(isSelected ? .white : GateGuideTheme.forestPrimary)
+                    .foregroundStyle(isSelected ? .white : Color.forestPrimary)
                     .frame(width: 40, height: 40)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(isSelected ? GateGuideTheme.forestPrimary : GateGuideTheme.mintTint)
+                            .fill(isSelected ? Color.forestPrimary : Color.mintTint)
                     )
                     .accessibilityHidden(true)
 
                 Text(gate.title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(GateGuideTheme.inkPrimary)
+                    .foregroundStyle(Color.inkPrimary)
 
                 Spacer()
 
                 Image(systemName: "chevron.right")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(GateGuideTheme.inkSecondary)
+                    .foregroundStyle(Color.inkSecondary)
                     .accessibilityHidden(true)
             }
             .padding(12)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isSelected ? GateGuideTheme.mintTint : GateGuideTheme.cardSurface)
+                    .fill(isSelected ? Color.mintTint : Color.cardSurface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(isSelected ? GateGuideTheme.forestPrimary : GateGuideTheme.subtleBorder,
+                            .stroke(isSelected ? Color.forestPrimary : Color.subtleBorder,
                                     lineWidth: 1)
                     )
             )

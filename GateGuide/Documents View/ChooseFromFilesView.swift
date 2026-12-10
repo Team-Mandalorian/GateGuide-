@@ -87,7 +87,7 @@ struct ChooseFromFilesView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
+        .background(Color.canvasBackground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -96,7 +96,7 @@ struct ChooseFromFilesView: View {
                 } label: {
                     Image(systemName: "chevron.backward")
                         .font(.headline.weight(.bold))
-                        .foregroundStyle(GateGuideTheme.forestPrimary)
+                        .foregroundStyle(Color.forestPrimary)
                 }
                 .accessibilityLabel("Back to documents")
             }
@@ -105,7 +105,7 @@ struct ChooseFromFilesView: View {
                 Text("DTW")
                     .font(.caption.weight(.semibold))
                     .tracking(0.8)
-                    .foregroundStyle(GateGuideTheme.inkSecondary)
+                    .foregroundStyle(Color.inkSecondary)
                     .padding(.horizontal, 6)
             }
         }
@@ -248,21 +248,21 @@ private struct ActionOptionCard: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(GateGuideTheme.mintTint)
+                    .fill(Color.mintTint)
                     .frame(width: 42, height: 42)
                     .overlay {
                         Image(systemName: symbolName)
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(GateGuideTheme.forestPrimary)
+                            .foregroundStyle(Color.forestPrimary)
                     }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(GateGuideTheme.inkPrimary)
+                        .foregroundStyle(Color.inkPrimary)
                     Text(subtitle)
                         .font(.caption)
-                        .foregroundStyle(GateGuideTheme.inkSecondary)
+                        .foregroundStyle(Color.inkSecondary)
                         .lineLimit(2)
                 }
 
@@ -270,15 +270,15 @@ private struct ActionOptionCard: View {
 
                 Text(trailingText)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(GateGuideTheme.forestPrimary)
+                    .foregroundStyle(Color.forestPrimary)
             }
             .padding(12)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(GateGuideTheme.cardSurface)
+                    .fill(Color.cardSurface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                            .stroke(Color.subtleBorder, lineWidth: 1)
                     )
             )
         }

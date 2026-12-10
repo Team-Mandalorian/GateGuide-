@@ -21,15 +21,15 @@ struct RoutePreviewView: View {
         Map(position: $position) {
             if let plan {
                 MapPolyline(coordinates: plan.route.path.map(\.clCoordinate))
-                    .stroke(GateGuideTheme.forestPrimary,
+                    .stroke(Color.forestPrimary,
                             style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
                 Marker(plan.usesDefaultStart ? "Start" : "You", systemImage: "figure.walk",
                        coordinate: plan.start.clCoordinate)
-                    .tint(GateGuideTheme.inkSecondary)
+                    .tint(Color.inkSecondary)
             }
             Marker(gate.title, monogram: Text(gate.name),
                    coordinate: gate.coordinate.clCoordinate)
-                .tint(GateGuideTheme.forestPrimary)
+                .tint(Color.forestPrimary)
             UserAnnotation()
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
@@ -43,7 +43,7 @@ struct RoutePreviewView: View {
         .toolbar {
             // Plans again from the latest location and compass reading.
             Button("Update route", systemImage: "arrow.clockwise") { makePlan() }
-                .tint(GateGuideTheme.forestPrimary)
+                .tint(Color.forestPrimary)
         }
         .navigationDestination(isPresented: $showDirections) {
             if let plan {
@@ -63,16 +63,16 @@ struct RoutePreviewView: View {
                 let minutes = max(1, Int((plan.route.totalFeet / feetPerMinute).rounded(.up)))
                 Text("About \(feet) feet · \(minutes) min walk")
                     .font(.headline.weight(.bold))
-                    .foregroundStyle(GateGuideTheme.inkPrimary)
+                    .foregroundStyle(Color.inkPrimary)
                 if let first = plan.route.steps.first {
                     Text("First: \(first.text)")
                         .font(.subheadline)
-                        .foregroundStyle(GateGuideTheme.inkPrimary)
+                        .foregroundStyle(Color.inkPrimary)
                 }
                 if !plan.note.isEmpty {
                     Text(plan.note)
                         .font(.footnote)
-                        .foregroundStyle(GateGuideTheme.inkSecondary)
+                        .foregroundStyle(Color.inkSecondary)
                 }
                 GateGuideActionButton(
                     title: "Show written directions",
@@ -85,24 +85,24 @@ struct RoutePreviewView: View {
             } else if !errorMessage.isEmpty {
                 Text(errorMessage)
                     .font(.subheadline)
-                    .foregroundStyle(GateGuideTheme.inkPrimary)
+                    .foregroundStyle(Color.inkPrimary)
             } else {
                 ProgressView("Planning route…")
-                    .tint(GateGuideTheme.forestPrimary)
-                    .foregroundStyle(GateGuideTheme.inkSecondary)
+                    .tint(Color.forestPrimary)
+                    .foregroundStyle(Color.inkSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(GateGuideTheme.cardSurface)
+                .fill(Color.cardSurface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                        .stroke(Color.subtleBorder, lineWidth: 1)
                 )
                 // Lifts the card off the map so it stays readable over busy tiles.
-                .shadow(color: GateGuideTheme.inkPrimary.opacity(0.08), radius: 12, y: 4)
+                .shadow(color: Color.inkPrimary.opacity(0.08), radius: 12, y: 4)
         )
         .padding(.horizontal, 20)
         .padding(.bottom, 8)

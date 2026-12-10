@@ -44,7 +44,7 @@ struct ContentView: View {
                 DocumentsView()
             }
         }
-        .tint(GateGuideTheme.forestPrimary)
+        .tint(Color.forestPrimary)
         .tabBarMinimizeBehavior(.onScrollDown)
         .task {
             ensureDefaultProfile()

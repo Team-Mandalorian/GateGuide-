@@ -46,25 +46,25 @@ struct TripNoteEditorView: View {
                     .frame(minHeight: 48)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(GateGuideTheme.cardSurface)
+                            .fill(Color.cardSurface)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                                    .stroke(Color.subtleBorder, lineWidth: 1)
                             )
                     )
 
                 ZStack(alignment: .topLeading) {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(GateGuideTheme.cardSurface)
+                        .fill(Color.cardSurface)
                         .overlay(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                                .stroke(Color.subtleBorder, lineWidth: 1)
                         )
 
                     if noteBody.isEmpty {
                         Text("Write flight numbers, relief area reminders, feeding schedule, or emergency vet contacts…")
                             .font(.subheadline)
-                            .foregroundStyle(GateGuideTheme.inkSecondary)
+                            .foregroundStyle(Color.inkSecondary)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 14)
                             .allowsHitTesting(false)
@@ -92,7 +92,7 @@ struct TripNoteEditorView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
+        .background(Color.canvasBackground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             GateGuideBrandToolbar(airportCode: "DTW", showBrandLeading: false)
