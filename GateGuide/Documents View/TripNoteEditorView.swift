@@ -41,37 +41,37 @@ struct TripNoteEditorView: View {
                 )
 
                 TextField("Title (e.g., Gate, Ticket, & Relief Plan)", text: $noteTitle)
-                    .font(.subheadline.weight(.medium))
+                    .textStyle(.bodyEmphasis)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 48)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(GateGuideTheme.cardSurface)
+                            .fill(Color.cardSurface)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                                    .stroke(Color.subtleBorder, lineWidth: 1)
                             )
                     )
 
                 ZStack(alignment: .topLeading) {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(GateGuideTheme.cardSurface)
+                        .fill(Color.cardSurface)
                         .overlay(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                                .stroke(Color.subtleBorder, lineWidth: 1)
                         )
 
                     if noteBody.isEmpty {
                         Text("Write flight numbers, relief area reminders, feeding schedule, or emergency vet contacts…")
-                            .font(.subheadline)
-                            .foregroundStyle(GateGuideTheme.inkSecondary)
+                            .textStyle(.body)
+                            .foregroundStyle(Color.inkSecondary)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 14)
                             .allowsHitTesting(false)
                     }
 
                     TextEditor(text: $noteBody)
-                        .font(.subheadline)
+                        .textStyle(.body)
                         .scrollContentBackground(.hidden)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
@@ -92,7 +92,7 @@ struct TripNoteEditorView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
+        .background(Color.canvasBackground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             GateGuideBrandToolbar(airportCode: "DTW", showBrandLeading: false)
@@ -154,7 +154,7 @@ struct TripNoteEditorView: View {
 
         let titleAttrs: [NSAttributedString.Key: Any] = [
             .font: UIFont.boldSystemFont(ofSize: 22),
-            .foregroundColor: UIColor(red: 0.059, green: 0.298, blue: 0.227, alpha: 1)
+            .foregroundColor: UIColor.forestPrimary
         ]
         let subtitleAttrs: [NSAttributedString.Key: Any] = [
             .font: UIFont.systemFont(ofSize: 11, weight: .medium),

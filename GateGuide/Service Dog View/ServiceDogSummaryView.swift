@@ -24,8 +24,8 @@ struct ServiceDogSummaryView: View {
                 // One dark panel shown to the officer: the statement on top, the ID card below it.
                 VStack(alignment: .leading, spacing: 24) {
                     // Sized to read at a glance at the default text size, and still scales with Dynamic Type.
-                    Text("This is my service dog, \(profile.dogName). \(profile.dogName) was trained by \(profile.trainingOrganization) to perform tasks that assist me with my disability. A copy of \(profile.dogName)'s identification card is shown below.")
-                        .font(.custom("SourceSans3-Medium", size: 22, relativeTo: .title2))
+                    Text(statement)
+                        .textStyle(.statement)
                         .foregroundStyle(statementText)
                         .lineSpacing(5)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -50,7 +50,7 @@ struct ServiceDogSummaryView: View {
             .padding(.top, 4)
             .padding(.bottom, 32)
         }
-        .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
+        .background(Color.canvasBackground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             GateGuideBrandToolbar(airportCode: "DTW", showBrandLeading: false)
@@ -64,8 +64,17 @@ struct ServiceDogSummaryView: View {
         }
     }
 
-    private let statementBackground = Color(red: 0.075, green: 0.165, blue: 0.208) // #132A35
-    private let statementText = Color(red: 0.961, green: 0.953, blue: 0.933)       // #F5F3EE
+    /// The ID card sentence is only included when a card has been uploaded.
+    private var statement: String {
+        var text = "This is my service dog, \(profile.dogName). \(profile.dogName) was trained by \(profile.trainingOrganization) to perform tasks that assist me with my disability."
+        if profile.idCardImageData != nil {
+            text += " A copy of \(profile.dogName)'s identification card is shown below."
+        }
+        return text
+    }
+
+    private let statementBackground = Color.inkPrimary
+    private let statementText = Color.cardSurface
 }
 
 #Preview {

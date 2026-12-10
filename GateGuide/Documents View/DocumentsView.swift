@@ -88,7 +88,7 @@ struct DocumentsView: View {
                 .padding(.top, 4)
                 .padding(.bottom, 32)
             }
-            .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
+            .background(Color.canvasBackground.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 GateGuideBrandToolbar(airportCode: "DTW", showBrandLeading: false)
@@ -178,10 +178,10 @@ struct DocumentsView: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(GateGuideTheme.forestPrimary)
+                .foregroundStyle(Color.forestPrimary)
 
             TextField("Search saved documents", text: $searchText)
-                .font(.subheadline)
+                .textStyle(.body)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
@@ -190,7 +190,7 @@ struct DocumentsView: View {
                     searchText = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(GateGuideTheme.inkSecondary)
+                        .foregroundStyle(Color.inkSecondary)
                 }
                 .accessibilityLabel("Clear search")
             }
@@ -199,10 +199,10 @@ struct DocumentsView: View {
         .frame(minHeight: 44)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(GateGuideTheme.cardSurface)
+                .fill(Color.cardSurface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                        .stroke(Color.subtleBorder, lineWidth: 1)
                 )
         )
     }
@@ -225,13 +225,13 @@ struct DocumentsView: View {
     private func filterChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(isSelected ? .white : GateGuideTheme.forestPrimary)
+                .textStyle(.bodyEmphasis)
+                .foregroundStyle(isSelected ? .white : Color.forestPrimary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background(
                     Capsule()
-                        .fill(isSelected ? GateGuideTheme.forestPrimary : GateGuideTheme.mintTint)
+                        .fill(isSelected ? Color.forestPrimary : Color.mintTint)
                 )
         }
         .buttonStyle(.plain)
@@ -241,22 +241,22 @@ struct DocumentsView: View {
         VStack(spacing: 10) {
             Image(systemName: "doc.badge.plus")
                 .font(.system(size: 28, weight: .medium))
-                .foregroundStyle(GateGuideTheme.forestPrimary)
+                .foregroundStyle(Color.forestPrimary)
                 .frame(width: 52, height: 52)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(GateGuideTheme.mintTint)
+                        .fill(Color.mintTint)
                 )
 
             Text(documents.isEmpty ? "No documents saved yet" : "No matching documents")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(GateGuideTheme.inkPrimary)
+                .textStyle(.cardTitle)
+                .foregroundStyle(Color.inkPrimary)
 
             Text(documents.isEmpty
                  ? "Fill & sign your official 4-page U.S. DOT Service Animal Form, scan vet records with your camera, or add trip notes."
                  : "Try clearing your search or switching category filters.")
-                .font(.footnote)
-                .foregroundStyle(GateGuideTheme.inkSecondary)
+                .textStyle(.supporting)
+                .foregroundStyle(Color.inkSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -264,10 +264,10 @@ struct DocumentsView: View {
         .padding(.horizontal, 16)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(GateGuideTheme.cardSurface)
+                .fill(Color.cardSurface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                        .stroke(Color.subtleBorder, lineWidth: 1)
                 )
         )
     }
@@ -309,17 +309,17 @@ private struct DocumentGridCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 ZStack(alignment: .topTrailing) {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(GateGuideTheme.mintTint)
+                        .fill(Color.mintTint)
                         .frame(height: 92)
                         .overlay {
                             Image(systemName: document.symbolName)
                                 .font(.system(size: 24, weight: .medium))
-                                .foregroundStyle(GateGuideTheme.forestPrimary)
+                                .foregroundStyle(Color.forestPrimary)
                         }
 
                     Text(document.category.rawValue)
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(GateGuideTheme.forestPrimary)
+                        .textStyle(.caption)
+                        .foregroundStyle(Color.forestPrimary)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
                         .background(Capsule().fill(.white.opacity(0.9)))
@@ -328,8 +328,8 @@ private struct DocumentGridCard: View {
 
                 HStack(spacing: 6) {
                     Text(document.title)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(GateGuideTheme.inkPrimary)
+                        .textStyle(.bodyEmphasis)
+                        .foregroundStyle(Color.inkPrimary)
                         .lineLimit(1)
 
                     Spacer(minLength: 0)
@@ -349,7 +349,7 @@ private struct DocumentGridCard: View {
                     } label: {
                         Image(systemName: "ellipsis")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(GateGuideTheme.inkSecondary)
+                            .foregroundStyle(Color.inkSecondary)
                             .frame(width: 28, height: 28)
                             .contentShape(Rectangle())
                     }
@@ -358,10 +358,10 @@ private struct DocumentGridCard: View {
             .padding(10)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(GateGuideTheme.cardSurface)
+                    .fill(Color.cardSurface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                            .stroke(Color.subtleBorder, lineWidth: 1)
                     )
             )
         }

@@ -21,10 +21,9 @@ final class ServiceDogProfile {
         self.idCardImageData = idCardImageData
     }
 
-    /// True when every field of the form has been filled in.
+    /// True when the required fields are filled in. The ID card photo is optional.
     var isComplete: Bool {
         !dogName.trimmingCharacters(in: .whitespaces).isEmpty
             && !trainingOrganization.trimmingCharacters(in: .whitespaces).isEmpty
-            && idCardImageData != nil
     }
 }

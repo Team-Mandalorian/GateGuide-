@@ -35,7 +35,7 @@ struct ServiceDogFormView: View {
                         .textContentType(.organizationName)
                 }
 
-                sectionLabel("ID Card")
+                sectionLabel("ID Card (optional)")
                 idCardCard
 
                 // Edits save automatically, so this just opens the summary to show the officer.
@@ -50,7 +50,7 @@ struct ServiceDogFormView: View {
             .padding(.top, 4)
             .padding(.bottom, 32)
         }
-        .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
+        .background(Color.canvasBackground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             GateGuideBrandToolbar(airportCode: "DTW", showBrandLeading: false)
@@ -83,9 +83,9 @@ struct ServiceDogFormView: View {
 
     private func sectionLabel(_ text: String) -> some View {
         Text(text.uppercased())
-            .font(.caption2.weight(.semibold))
+            .textStyle(.caption)
             .tracking(0.9)
-            .foregroundStyle(GateGuideTheme.inkSecondary)
+            .foregroundStyle(Color.inkSecondary)
             .padding(.top, 4)
             .accessibilityAddTraits(.isHeader)
     }
@@ -95,22 +95,22 @@ struct ServiceDogFormView: View {
         HStack(spacing: 10) {
             Image(systemName: systemImage)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(GateGuideTheme.forestPrimary)
+                .foregroundStyle(Color.forestPrimary)
                 .frame(width: 20)
                 .accessibilityHidden(true)
 
             TextField(prompt, text: text)
-                .font(.subheadline)
-                .foregroundStyle(GateGuideTheme.inkPrimary)
+                .textStyle(.body)
+                .foregroundStyle(Color.inkPrimary)
         }
         .padding(.horizontal, 12)
         .frame(minHeight: 44)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(GateGuideTheme.cardSurface)
+                .fill(Color.cardSurface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                        .stroke(Color.subtleBorder, lineWidth: 1)
                 )
         )
     }
@@ -127,21 +127,21 @@ struct ServiceDogFormView: View {
                 VStack(spacing: 10) {
                     Image(systemName: "person.text.rectangle")
                         .font(.system(size: 28, weight: .medium))
-                        .foregroundStyle(GateGuideTheme.forestPrimary)
+                        .foregroundStyle(Color.forestPrimary)
                         .frame(width: 52, height: 52)
                         .background(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(GateGuideTheme.mintTint)
+                                .fill(Color.mintTint)
                         )
                         .accessibilityHidden(true)
 
                     Text("No ID card uploaded")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(GateGuideTheme.inkPrimary)
+                        .textStyle(.cardTitle)
+                        .foregroundStyle(Color.inkPrimary)
 
                     Text("Add a photo of your dog's service animal ID so you can show it at the checkpoint.")
-                        .font(.footnote)
-                        .foregroundStyle(GateGuideTheme.inkSecondary)
+                        .textStyle(.supporting)
+                        .foregroundStyle(Color.inkSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.vertical, 12)
@@ -161,7 +161,7 @@ struct ServiceDogFormView: View {
                     selectedPhoto = nil
                 } label: {
                     Label("Remove ID card", systemImage: "trash")
-                        .font(.footnote.weight(.semibold))
+                        .textStyle(.bodyEmphasis)
                 }
                 .tint(.red)
             }
@@ -170,10 +170,10 @@ struct ServiceDogFormView: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(GateGuideTheme.cardSurface)
+                .fill(Color.cardSurface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                        .stroke(Color.subtleBorder, lineWidth: 1)
                 )
         )
     }

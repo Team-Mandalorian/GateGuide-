@@ -109,16 +109,16 @@ struct DOTFormBuilderView: View {
                 HStack(spacing: 12) {
                     Image(systemName: "building.columns.fill")
                         .font(.title3)
-                        .foregroundStyle(GateGuideTheme.forestPrimary)
+                        .foregroundStyle(Color.forestPrimary)
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Official 4-Page Air Transportation Form (Exp. 09/30/2027)")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(GateGuideTheme.inkPrimary)
+                            .textStyle(.bodyEmphasis)
+                            .foregroundStyle(Color.inkPrimary)
 
                         Link("View official transportation.gov PDF", destination: DOTOfficialPDFService.officialURL)
-                            .font(.caption)
-                            .foregroundStyle(GateGuideTheme.forestPrimary)
+                            .textStyle(.supporting)
+                            .foregroundStyle(Color.forestPrimary)
                     }
 
                     Spacer()
@@ -126,7 +126,7 @@ struct DOTFormBuilderView: View {
                 .padding(12)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(GateGuideTheme.mintTint)
+                        .fill(Color.mintTint)
                 )
 
                 // Section A: Handler Information
@@ -139,8 +139,8 @@ struct DOTFormBuilderView: View {
                         "I attest that a service animal is required to accompany me, or the passenger with a disability traveling with me, in air transportation.",
                         isOn: $attestDisabilityRequired
                     )
-                    .font(.footnote)
-                    .tint(GateGuideTheme.forestPrimary)
+                    .textStyle(.body)
+                    .tint(Color.forestPrimary)
                 }
 
                 // Section B: Service Animal ID & Health
@@ -153,8 +153,8 @@ struct DOTFormBuilderView: View {
                         selection: $rabiesExpirationDate,
                         displayedComponents: .date
                     )
-                    .font(.subheadline)
-                    .tint(GateGuideTheme.forestPrimary)
+                    .textStyle(.body)
+                    .tint(Color.forestPrimary)
 
                     styledField("Veterinarian's Name (signature not required) *", text: $veterinarianName)
                     styledField("Veterinarian's Phone", text: $veterinarianPhone, contentType: .telephoneNumber, keyboard: .phonePad)
@@ -163,8 +163,8 @@ struct DOTFormBuilderView: View {
                         "I attest that the animal does not have fleas or ticks or a disease that would endanger people or other animals, and is vaccinated for rabies.",
                         isOn: $attestHealthAndRabies
                     )
-                    .font(.footnote)
-                    .tint(GateGuideTheme.forestPrimary)
+                    .textStyle(.body)
+                    .tint(Color.forestPrimary)
                 }
 
                 // Section C: Task Training
@@ -176,15 +176,15 @@ struct DOTFormBuilderView: View {
                         "I attest that the animal has been individually trained to perform a task to assist with a disability.",
                         isOn: $attestTaskTrained
                     )
-                    .font(.footnote)
-                    .tint(GateGuideTheme.forestPrimary)
+                    .textStyle(.body)
+                    .tint(Color.forestPrimary)
                 }
 
                 // Section D: Public Behavior Training
                 formSectionCard(title: "D. Service Animal Behavior Training") {
                     Toggle("Behavior trainer is same as task trainer", isOn: $sameAsTaskTrainer.animation(.snappy))
-                        .font(.subheadline)
-                        .tint(GateGuideTheme.forestPrimary)
+                        .textStyle(.body)
+                        .tint(Color.forestPrimary)
 
                     if !sameAsTaskTrainer {
                         styledField("Name of Behavior Trainer or Training Organization *", text: $behaviorTrainerOrOrg, contentType: .organizationName)
@@ -195,22 +195,22 @@ struct DOTFormBuilderView: View {
                         "I attest that the animal has been trained to behave in a public setting.",
                         isOn: $attestBehaviorTrained
                     )
-                    .font(.footnote)
-                    .tint(GateGuideTheme.forestPrimary)
+                    .textStyle(.body)
+                    .tint(Color.forestPrimary)
 
                     Toggle(
                         "I understand the animal must be under the Handler's control at all times and must not act aggressively or urinate/defecate in the gate area or aircraft.",
                         isOn: $understandControlRules
                     )
-                    .font(.footnote)
-                    .tint(GateGuideTheme.forestPrimary)
+                    .textStyle(.body)
+                    .tint(Color.forestPrimary)
 
                     Toggle(
                         "I attest that, to the best of my knowledge, the animal has not behaved aggressively or caused serious injury to another person or animal. If you are unable to make this attestation, please explain why:",
                         isOn: $attestNoAggressiveBehavior.animation(.snappy)
                     )
-                    .font(.footnote)
-                    .tint(GateGuideTheme.forestPrimary)
+                    .textStyle(.body)
+                    .tint(Color.forestPrimary)
 
                     if !attestNoAggressiveBehavior {
                         styledField("If unable to make this attestation, please explain why *", text: $aggressiveBehaviorExplanation)
@@ -224,8 +224,8 @@ struct DOTFormBuilderView: View {
                         "I understand the animal must be harnessed, leashed, or tethered at all times in the airport and on the aircraft, I am liable for any damage, and false statements on this official DOT document are subject to penalties.",
                         isOn: $attestOtherAssurances
                     )
-                    .font(.footnote)
-                    .tint(GateGuideTheme.forestPrimary)
+                    .textStyle(.body)
+                    .tint(Color.forestPrimary)
                 }
 
                 // Handler Signature & Auto-Captured Date
@@ -237,23 +237,23 @@ struct DOTFormBuilderView: View {
                         selection: $signatureDate,
                         displayedComponents: .date
                     )
-                    .font(.subheadline)
-                    .tint(GateGuideTheme.forestPrimary)
+                    .textStyle(.body)
+                    .tint(Color.forestPrimary)
                     .padding(.top, 4)
                 }
 
                 if !missingRequirements.isEmpty {
                     Text("Required to generate: \(missingRequirements.joined(separator: ", "))")
-                        .font(.caption)
-                        .foregroundStyle(GateGuideTheme.inkSecondary)
+                        .textStyle(.supporting)
+                        .foregroundStyle(Color.inkSecondary)
                 }
 
                 if isGeneratingPDF {
                     HStack(spacing: 10) {
                         ProgressView()
                         Text("Populating official 4-page U.S. DOT PDF…")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(GateGuideTheme.forestPrimary)
+                            .textStyle(.bodyEmphasis)
+                            .foregroundStyle(Color.forestPrimary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -275,7 +275,7 @@ struct DOTFormBuilderView: View {
             .padding(.top, 8)
             .padding(.bottom, 36)
         }
-        .background(GateGuideTheme.canvasBackground.ignoresSafeArea())
+        .background(Color.canvasBackground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             GateGuideBrandToolbar(airportCode: "DTW", showBrandLeading: false)
@@ -331,8 +331,8 @@ struct DOTFormBuilderView: View {
     private func formSectionCard<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
-                .font(.headline.weight(.bold))
-                .foregroundStyle(GateGuideTheme.forestPrimary)
+                .textStyle(.cardTitle)
+                .foregroundStyle(Color.forestPrimary)
 
             content()
         }
@@ -340,10 +340,10 @@ struct DOTFormBuilderView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(GateGuideTheme.cardSurface)
+                .fill(Color.cardSurface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                        .stroke(Color.subtleBorder, lineWidth: 1)
                 )
         )
     }
@@ -355,7 +355,7 @@ struct DOTFormBuilderView: View {
         keyboard: UIKeyboardType = .default
     ) -> some View {
         TextField(placeholder, text: text)
-            .font(.subheadline)
+            .textStyle(.body)
             .textContentType(contentType)
             .keyboardType(keyboard)
             .textInputAutocapitalization(keyboard == .emailAddress ? .never : .words)
@@ -364,10 +364,10 @@ struct DOTFormBuilderView: View {
             .frame(minHeight: 44)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(GateGuideTheme.canvasBackground)
+                    .fill(Color.canvasBackground)
                     .overlay(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .stroke(GateGuideTheme.subtleBorder, lineWidth: 1)
+                            .stroke(Color.subtleBorder, lineWidth: 1)
                     )
             )
     }
