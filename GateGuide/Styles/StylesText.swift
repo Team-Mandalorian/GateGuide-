@@ -83,6 +83,24 @@ enum GateGuideTextStyle {
         let resolvedWeight = legibilityWeight == .bold ? weight.bolder : weight
         return .custom(resolvedWeight.fontName, size: size, relativeTo: relativeTo)
     }
+
+    /// UIKit version of the role, for places SwiftUI fonts don't reach (e.g. navigation bar titles).
+    /// Scales with Dynamic Type through `UIFontMetrics`.
+    var uiFont: UIFont {
+        let base = UIFont(name: weight.fontName, size: size) ?? .systemFont(ofSize: size)
+        return UIFontMetrics(forTextStyle: uiTextStyle).scaledFont(for: base)
+    }
+
+    private var uiTextStyle: UIFont.TextStyle {
+        switch self {
+        case .screenTitle: .largeTitle
+        case .sectionTitle, .statement: .title2
+        case .cardTitle: .headline
+        case .body, .bodyEmphasis: .body
+        case .supporting: .footnote
+        case .caption: .caption1
+        }
+    }
 }
 
 extension Font {

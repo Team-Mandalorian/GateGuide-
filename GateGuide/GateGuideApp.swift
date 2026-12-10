@@ -29,6 +29,15 @@ struct GateGuideApp: App {
         }
     }()
 
+    init() {
+        // SwiftUI font modifiers don't reach the navigation bar, so set the title font through UIKit.
+        // Only the title text is styled; the bar background is left to the system so Liquid Glass is unaffected.
+        UINavigationBar.appearance().titleTextAttributes = [
+            .font: GateGuideTextStyle.cardTitle.uiFont,
+            .foregroundColor: UIColor.inkPrimary
+        ]
+    }
+
     var body: some Scene {
         WindowGroup {
             SplashView()

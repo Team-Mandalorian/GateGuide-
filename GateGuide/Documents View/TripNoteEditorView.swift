@@ -154,7 +154,7 @@ struct TripNoteEditorView: View {
 
         let titleAttrs: [NSAttributedString.Key: Any] = [
             .font: UIFont.boldSystemFont(ofSize: 22),
-            .foregroundColor: UIColor(red: 0.059, green: 0.298, blue: 0.227, alpha: 1)
+            .foregroundColor: UIColor.forestPrimary
         ]
         let subtitleAttrs: [NSAttributedString.Key: Any] = [
             .font: UIFont.systemFont(ofSize: 11, weight: .medium),
