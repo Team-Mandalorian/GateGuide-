@@ -103,7 +103,7 @@ struct ChooseFromFilesView: View {
 
             ToolbarItem(placement: .topBarTrailing) {
                 Text("DTW")
-                    .font(.caption.weight(.semibold))
+                    .textStyle(.caption)
                     .tracking(0.8)
                     .foregroundStyle(Color.inkSecondary)
                     .padding(.horizontal, 6)
@@ -257,11 +257,12 @@ private struct ActionOptionCard: View {
                     }
 
                 VStack(alignment: .leading, spacing: 2) {
+                    // Font only, so the card button isn't announced as a heading.
                     Text(title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.gateGuide(.cardTitle))
                         .foregroundStyle(Color.inkPrimary)
                     Text(subtitle)
-                        .font(.caption)
+                        .textStyle(.supporting)
                         .foregroundStyle(Color.inkSecondary)
                         .lineLimit(2)
                 }
@@ -269,7 +270,7 @@ private struct ActionOptionCard: View {
                 Spacer(minLength: 4)
 
                 Text(trailingText)
-                    .font(.caption.weight(.semibold))
+                    .textStyle(.caption)
                     .foregroundStyle(Color.forestPrimary)
             }
             .padding(12)

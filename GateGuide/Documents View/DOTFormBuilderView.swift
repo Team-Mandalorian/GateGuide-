@@ -113,11 +113,11 @@ struct DOTFormBuilderView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Official 4-Page Air Transportation Form (Exp. 09/30/2027)")
-                            .font(.caption.weight(.semibold))
+                            .textStyle(.bodyEmphasis)
                             .foregroundStyle(Color.inkPrimary)
 
                         Link("View official transportation.gov PDF", destination: DOTOfficialPDFService.officialURL)
-                            .font(.caption)
+                            .textStyle(.supporting)
                             .foregroundStyle(Color.forestPrimary)
                     }
 
@@ -139,7 +139,7 @@ struct DOTFormBuilderView: View {
                         "I attest that a service animal is required to accompany me, or the passenger with a disability traveling with me, in air transportation.",
                         isOn: $attestDisabilityRequired
                     )
-                    .font(.footnote)
+                    .textStyle(.body)
                     .tint(Color.forestPrimary)
                 }
 
@@ -153,7 +153,7 @@ struct DOTFormBuilderView: View {
                         selection: $rabiesExpirationDate,
                         displayedComponents: .date
                     )
-                    .font(.subheadline)
+                    .textStyle(.body)
                     .tint(Color.forestPrimary)
 
                     styledField("Veterinarian's Name (signature not required) *", text: $veterinarianName)
@@ -163,7 +163,7 @@ struct DOTFormBuilderView: View {
                         "I attest that the animal does not have fleas or ticks or a disease that would endanger people or other animals, and is vaccinated for rabies.",
                         isOn: $attestHealthAndRabies
                     )
-                    .font(.footnote)
+                    .textStyle(.body)
                     .tint(Color.forestPrimary)
                 }
 
@@ -176,14 +176,14 @@ struct DOTFormBuilderView: View {
                         "I attest that the animal has been individually trained to perform a task to assist with a disability.",
                         isOn: $attestTaskTrained
                     )
-                    .font(.footnote)
+                    .textStyle(.body)
                     .tint(Color.forestPrimary)
                 }
 
                 // Section D: Public Behavior Training
                 formSectionCard(title: "D. Service Animal Behavior Training") {
                     Toggle("Behavior trainer is same as task trainer", isOn: $sameAsTaskTrainer.animation(.snappy))
-                        .font(.subheadline)
+                        .textStyle(.body)
                         .tint(Color.forestPrimary)
 
                     if !sameAsTaskTrainer {
@@ -195,21 +195,21 @@ struct DOTFormBuilderView: View {
                         "I attest that the animal has been trained to behave in a public setting.",
                         isOn: $attestBehaviorTrained
                     )
-                    .font(.footnote)
+                    .textStyle(.body)
                     .tint(Color.forestPrimary)
 
                     Toggle(
                         "I understand the animal must be under the Handler's control at all times and must not act aggressively or urinate/defecate in the gate area or aircraft.",
                         isOn: $understandControlRules
                     )
-                    .font(.footnote)
+                    .textStyle(.body)
                     .tint(Color.forestPrimary)
 
                     Toggle(
                         "I attest that, to the best of my knowledge, the animal has not behaved aggressively or caused serious injury to another person or animal. If you are unable to make this attestation, please explain why:",
                         isOn: $attestNoAggressiveBehavior.animation(.snappy)
                     )
-                    .font(.footnote)
+                    .textStyle(.body)
                     .tint(Color.forestPrimary)
 
                     if !attestNoAggressiveBehavior {
@@ -224,7 +224,7 @@ struct DOTFormBuilderView: View {
                         "I understand the animal must be harnessed, leashed, or tethered at all times in the airport and on the aircraft, I am liable for any damage, and false statements on this official DOT document are subject to penalties.",
                         isOn: $attestOtherAssurances
                     )
-                    .font(.footnote)
+                    .textStyle(.body)
                     .tint(Color.forestPrimary)
                 }
 
@@ -237,14 +237,14 @@ struct DOTFormBuilderView: View {
                         selection: $signatureDate,
                         displayedComponents: .date
                     )
-                    .font(.subheadline)
+                    .textStyle(.body)
                     .tint(Color.forestPrimary)
                     .padding(.top, 4)
                 }
 
                 if !missingRequirements.isEmpty {
                     Text("Required to generate: \(missingRequirements.joined(separator: ", "))")
-                        .font(.caption)
+                        .textStyle(.supporting)
                         .foregroundStyle(Color.inkSecondary)
                 }
 
@@ -252,7 +252,7 @@ struct DOTFormBuilderView: View {
                     HStack(spacing: 10) {
                         ProgressView()
                         Text("Populating official 4-page U.S. DOT PDF…")
-                            .font(.subheadline.weight(.medium))
+                            .textStyle(.bodyEmphasis)
                             .foregroundStyle(Color.forestPrimary)
                     }
                     .frame(maxWidth: .infinity)
@@ -331,7 +331,7 @@ struct DOTFormBuilderView: View {
     private func formSectionCard<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
-                .font(.headline.weight(.bold))
+                .textStyle(.cardTitle)
                 .foregroundStyle(Color.forestPrimary)
 
             content()
@@ -355,7 +355,7 @@ struct DOTFormBuilderView: View {
         keyboard: UIKeyboardType = .default
     ) -> some View {
         TextField(placeholder, text: text)
-            .font(.subheadline)
+            .textStyle(.body)
             .textContentType(contentType)
             .keyboardType(keyboard)
             .textInputAutocapitalization(keyboard == .emailAddress ? .never : .words)

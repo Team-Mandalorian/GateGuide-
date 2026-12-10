@@ -41,7 +41,7 @@ struct TripNoteEditorView: View {
                 )
 
                 TextField("Title (e.g., Gate, Ticket, & Relief Plan)", text: $noteTitle)
-                    .font(.subheadline.weight(.medium))
+                    .textStyle(.bodyEmphasis)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 48)
                     .background(
@@ -63,7 +63,7 @@ struct TripNoteEditorView: View {
 
                     if noteBody.isEmpty {
                         Text("Write flight numbers, relief area reminders, feeding schedule, or emergency vet contacts…")
-                            .font(.subheadline)
+                            .textStyle(.body)
                             .foregroundStyle(Color.inkSecondary)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 14)
@@ -71,7 +71,7 @@ struct TripNoteEditorView: View {
                     }
 
                     TextEditor(text: $noteBody)
-                        .font(.subheadline)
+                        .textStyle(.body)
                         .scrollContentBackground(.hidden)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)

@@ -181,7 +181,7 @@ struct DocumentsView: View {
                 .foregroundStyle(Color.forestPrimary)
 
             TextField("Search saved documents", text: $searchText)
-                .font(.subheadline)
+                .textStyle(.body)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
@@ -225,7 +225,7 @@ struct DocumentsView: View {
     private func filterChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.caption.weight(.semibold))
+                .textStyle(.bodyEmphasis)
                 .foregroundStyle(isSelected ? .white : Color.forestPrimary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
@@ -249,13 +249,13 @@ struct DocumentsView: View {
                 )
 
             Text(documents.isEmpty ? "No documents saved yet" : "No matching documents")
-                .font(.subheadline.weight(.semibold))
+                .textStyle(.cardTitle)
                 .foregroundStyle(Color.inkPrimary)
 
             Text(documents.isEmpty
                  ? "Fill & sign your official 4-page U.S. DOT Service Animal Form, scan vet records with your camera, or add trip notes."
                  : "Try clearing your search or switching category filters.")
-                .font(.footnote)
+                .textStyle(.supporting)
                 .foregroundStyle(Color.inkSecondary)
                 .multilineTextAlignment(.center)
         }
@@ -318,7 +318,7 @@ private struct DocumentGridCard: View {
                         }
 
                     Text(document.category.rawValue)
-                        .font(.system(size: 10, weight: .semibold))
+                        .textStyle(.caption)
                         .foregroundStyle(Color.forestPrimary)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
@@ -328,7 +328,7 @@ private struct DocumentGridCard: View {
 
                 HStack(spacing: 6) {
                     Text(document.title)
-                        .font(.subheadline.weight(.medium))
+                        .textStyle(.bodyEmphasis)
                         .foregroundStyle(Color.inkPrimary)
                         .lineLimit(1)
 

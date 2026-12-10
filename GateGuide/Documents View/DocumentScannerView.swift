@@ -99,7 +99,7 @@ struct SignaturePadView: View {
 
                 if isEmpty {
                     Text("Sign here with finger or Apple Pencil")
-                        .font(.footnote)
+                        .textStyle(.supporting)
                         .foregroundStyle(Color.inkSecondary)
                 }
 
@@ -144,7 +144,7 @@ struct SignaturePadView: View {
 
             HStack {
                 Text("Required for official DOT attestation")
-                    .font(.caption)
+                    .textStyle(.caption)
                     .foregroundStyle(Color.inkSecondary)
                 Spacer()
                 if !isEmpty {
@@ -152,7 +152,7 @@ struct SignaturePadView: View {
                         strokes.removeAll()
                         currentStroke.removeAll()
                     }
-                    .font(.caption.weight(.semibold))
+                    .textStyle(.bodyEmphasis)
                 }
             }
         }
